@@ -1,13 +1,14 @@
 #!/bin/sh
 # wallpaper — set today's wallpaper: one image per date, picked from a folder.
 #
-# The same date always gives the same image (all day, across logins); the
-# next day gives another. Run by wallpaper.service at login and by
-# wallpaper.timer after midnight (both part of sway-session.target).
+# The same user and date always give the same image (all day, across logins);
+# the next day gives another, and other users get their own sequence. Run by
+# wallpaper.service at login and by wallpaper.timer after midnight (both part
+# of sway-session.target).
 #
 # Images come from $WALLPAPER_DIR (default ~/Pictures/wallpapers), searched
 # recursively, hidden folders (.thumbnails, .git) skipped. Suggested source:
-#   git clone --depth 1 https://github.com/harilvfs/wallpapers ~/Pictures/wallpapers
+#   git clone --depth 1 https://github.com/zhichaoh/catppuccin-wallpapers ~/Pictures/wallpapers
 # No folder or no images: sway keeps the solid colour from its config.
 #
 #   wallpaper            set today's image
@@ -25,8 +26,10 @@ list=$(find "$dir" -name '.*' -prune -o -type f \
         -print | LC_ALL=C sort)
 count=$(printf '%s\n' "$list" | grep -c .) || { echo "wallpaper: no images in $dir" >&2; exit 0; }
 
-# Hash the date (YYYY-MM-DD) so consecutive days land far apart in the list.
-hash=$(printf '%s' "$day" | cksum | cut -d' ' -f1)
+# Hash user and date (name:YYYY-MM-DD) so consecutive days land far apart in
+# the list and each user gets a different image on the same day.
+user=$(id -un)
+hash=$(printf '%s:%s' "$user" "$day" | cksum | cut -d' ' -f1)
 file=$(printf '%s\n' "$list" | sed -n "$((hash % count + 1))p")
 
 echo "wallpaper: $day -> $file"
