@@ -129,6 +129,15 @@ tooltip label { color: @text; padding: 2px 4px; }
     margin: 5px 4px;
     background: alpha(@surface0, 0.6);
 }
+/* Power button: red, the last thing on the bar. */
+#custom-power {
+    color: @red;
+    padding: 0 10px;
+    margin: 4px 0 4px 4px;
+    border-radius: 8px;
+    transition: background 0.2s ease;
+}
+#custom-power:hover { background: alpha(@red, 0.15); }
 #tray > .needs-attention { background: alpha(@red, 0.6); border-radius: 6px; }
 
 #cpu.warning, #memory.warning        { color: @yellow; }

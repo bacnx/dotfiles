@@ -7,7 +7,7 @@
 
     "modules-left":   ["sway/workspaces", "sway/mode", "sway/window"],
     "modules-center": ["custom/network", "custom/vpn"],
-    "modules-right":  ["group/systray", "cpu", "memory", "temperature", "custom/brightness", "pulseaudio", "clock"],
+    "modules-right":  ["group/systray", "cpu", "memory", "temperature", "custom/brightness", "pulseaudio", "clock", "custom/power"],
 
     "sway/workspaces": {
         "disable-scroll": true,
@@ -135,5 +135,13 @@
     "tray": {
         "icon-size": 16,
         "spacing": 10
+    },
+
+    // Power button at the far right: opens the fuzzel power menu (lock,
+    // logout, suspend, reboot, shutdown), the same one as Mod+Shift+e.
+    "custom/power": {
+        "format": "󰐥",
+        "tooltip-format": "Power menu",
+        "on-click": "~/.config/sway/scripts/powermenu"
     }
 }
