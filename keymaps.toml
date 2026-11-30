@@ -385,3 +385,14 @@ rows = [
   { keys = "stow -R nvim", desc = "Link again after adding or removing files" },
   { keys = "stow -D nvim", desc = "Remove the links" },
 ]
+
+[[group.card]]
+id = "firefox"
+title = "Firefox"
+sub = "The tab strip is hidden (firefox/chrome/userChrome.css)."
+rows = [
+  { keys = "C-S-Tab", desc = "List all tabs in a popup", note = "Needs the Search and manage tabs button in the nav bar" },
+  { keys = "C-Tab", desc = "Switch between recently used tabs, with previews" },
+  { keys = "C-S-a", desc = "Search open tabs from the address bar" },
+  { keys = "A-1 … A-9", desc = "Go to tab 1–8, or the last tab" },
+]

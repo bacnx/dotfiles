@@ -87,6 +87,19 @@ Notes on what the packages link:
   batcat cache --build
   ```
 - `zsh/.zshrc.local.example` is not linked (see `zsh/.stow-local-ignore`).
+- `firefox` is not a Stow package: the profile folder has a random name. Its
+  `userChrome.css` hides the tab strip, and the window buttons Firefox draws in
+  it; tabs are picked from the **List all tabs** popup (`Ctrl+Shift+Tab`).
+  `user.js` turns on the pref that loads the CSS and the one that binds that
+  key. Link both into the profile that `about:support` → **Profile Folder**
+  shows, then restart Firefox. The popup opens only while its button is
+  visible, so move **Search and manage tabs** to the nav bar in
+  Customize Toolbar.
+  ```sh
+  p=~/.config/mozilla/firefox/<profile>   # older installs: ~/.mozilla/firefox
+  ln -s ~/.dotfiles/firefox/chrome "$p/chrome"
+  ln -s ~/.dotfiles/firefox/user.js "$p/user.js"
+  ```
 
 ### [Neovim (v0.12+)](https://neovim.io/)
 

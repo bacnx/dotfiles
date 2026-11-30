@@ -1,0 +1,18 @@
+/* No tab strip: switch tabs from the "List all tabs" panel instead (Ctrl+Shift+Tab,
+   or its button). The panel opens only while that button ("Search and manage tabs" in
+   Customize Toolbar…) is visible, so keep it in the nav bar. Hiding the
+   strip also hides the minimise/maximise/close buttons Firefox draws there,
+   which sway and Hyprland don't need. */
+#TabsToolbar { visibility: collapse !important; }
+
+/* Address bar sits on the toolbar colour while idle. Focused it keeps its own
+   background: the result list opens in that same box, over the page. */
+#urlbar:not([focused], [open]) {
+  --urlbar-background-color: transparent !important;
+}
+
+/* Dim the address bar icons (shield, permissions, share, star). Firefox
+   draws them all at --urlbar-icon-fill-opacity, 0.9 by default. */
+#urlbar {
+  --urlbar-icon-fill-opacity: 0.5 !important;
+}
