@@ -1,0 +1,6 @@
+#!/bin/sh
+# clipboard — pick an entry from the clipboard history (cliphist) in fuzzel
+# and copy it back. Hyprland's autostart feeds cliphist from wl-paste.
+set -e
+pick=$(cliphist list | fuzzel --dmenu --prompt 'Clipboard: ' --width 60) || exit 0   # Esc cancels
+printf '%s' "$pick" | cliphist decode | wl-copy

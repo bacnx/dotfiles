@@ -7,7 +7,7 @@
 
     "modules-left":   ["sway/workspaces", "sway/mode", "sway/window"],
     "modules-center": ["custom/network", "custom/vpn"],
-    "modules-right":  ["group/systray", "cpu", "memory", "temperature", "pulseaudio", "clock"],
+    "modules-right":  ["group/systray", "cpu", "memory", "temperature", "custom/brightness", "pulseaudio", "clock"],
 
     "sway/workspaces": {
         "disable-scroll": true,
@@ -64,6 +64,19 @@
         "critical-threshold": 80,
         "format": "󰔏  {temperatureC}°C",
         "format-critical": "󰸁  {temperatureC}°C"
+    },
+
+    // Screen brightness: the laptop backlight, else external monitors over
+    // DDC/CI (scripts/brightness.sh). Scroll to change; the keys refresh it
+    // through signal 9, the interval catches the monitor's own buttons.
+    // Hidden when there is nothing to control.
+    "custom/brightness": {
+        "exec": "~/.config/waybar/scripts/brightness.sh get",
+        "return-type": "json",
+        "interval": 60,
+        "signal": 9,
+        "on-scroll-up": "~/.config/waybar/scripts/brightness.sh up",
+        "on-scroll-down": "~/.config/waybar/scripts/brightness.sh down"
     },
 
     "pulseaudio": {

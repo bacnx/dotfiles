@@ -48,6 +48,10 @@ mkdir -p ~/.config/herdr ~/.config/lazygit ~/.local/bin ~/.config/systemd/user
 stow zsh commitizen bin nvim tmux git bat lazygit herdr starship claude
 # Sway desktop (native Linux only)
 stow sway waybar fuzzel mako swaylock alacritty
+# Hyprland desktop (native Linux only); hypr shares sway's scripts through
+# links into sway/, so sway itself need not be stowed
+mkdir -p ~/.config/hypr ~/.config/waybar ~/.config/qt6ct ~/.config/Kvantum
+stow hypr qt waybar fuzzel mako alacritty
 ```
 
 `stow -n -v <package>` is a dry run; `stow -D <package>` removes its links, and
@@ -224,6 +228,58 @@ sudo pacman -S --needed sway swaybg swayidle swaylock waybar fuzzel mako grim sl
 - Autostarted: mako, fcitx5, nm-applet, blueman-applet, polkit-gnome. Screen
   sharing goes through `xdg-desktop-portal-wlr`, which Arch's sway package already
   routes via `sway-portals.conf`.
+
+### Hyprland (Wayland desktop)
+
+The same minimal Catppuccin Mocha desktop on [Hyprland](https://hypr.land/)
+0.57+, configured in Lua (`hypr/.config/hypr/hyprland.lua`): rounded corners,
+no borders (the focused window casts a faint black shadow), strong blur
+behind the bar, launcher, notifications and alacritty, and short
+fade/pop-in animations. It reuses waybar
+(`waybar/hyprland.jsonc` includes `config.jsonc` and swaps in the Hyprland
+modules), fuzzel, mako and alacritty, and sway's `wallpaper`, `powermenu` and
+`screenshot` scripts, which check which compositor they run under. Pick
+**Hyprland** in the display manager's session menu.
+
+```sh
+sudo pacman -Syu --needed hyprland xdg-desktop-portal-hyprland hyprlock hypridle \
+    hyprpaper hyprcursor brightnessctl ddcutil cliphist nwg-look papirus-icon-theme qt6ct kvantum
+paru -S --needed catppuccin-gtk-theme-mocha catppuccin-cursors-mocha \
+    papirus-folders-catppuccin-git kvantum-theme-catppuccin-git
+sudo papirus-folders -C cat-mocha-mauve --theme Papirus-Dark   # mauve folders
+```
+
+- Keys follow sway's (see `dothelp`). New ones: `Super+c` clipboard history,
+  `Super+w` tabs (a group), `Super+Shift+f` maximize, `Super+scroll` workspaces.
+- Canvas (`Super+g`, `canvas.lua`): sway's wide-gaps mode as a Lua layout, so
+  no watcher process. Margins follow the screen's shape (an ultrawide gets a
+  narrower centre, a portrait screen stacks) and the number of columns; up to
+  3 columns, more windows stack in the last. `Super+Ctrl+Left/Right` narrower /
+  wider; `Super+Shift+arrows` reorder. On by default: every workspace opens in
+  canvas, and `Super+g` turns it off for one until that workspace closes.
+  Off is tile (`lua:tile`, also in `canvas.lua`), not dwindle: the same
+  halving splits with normal gaps, but over canvas's window order, so
+  switching back and forth never reshuffles the windows (dwindle put the
+  focused one last). `Super+e` flips a split, `Super+b`/`v` open the next
+  window right of / below the focused one. The order survives config reloads.
+- Theme: GTK apps get `catppuccin-mocha-mauve-standard+default` through
+  `gsettings` at each login, Qt apps the Kvantum theme through qt6ct (the `qt`
+  package), cursors `catppuccin-mocha-mauve-cursors`.
+- Wallpaper: `scripts/wallpaper` through hyprpaper, at login and every 10 min
+  (it changes only when the date does). Same folder as sway.
+- Brightness (`waybar/scripts/brightness.sh`): a laptop backlight through
+  brightnessctl, else external monitors over DDC/CI (the HDMI/DP cable)
+  through ddcutil. Brightness keys or `Super+F1/F2`, or scroll the ☀ module in
+  waybar. ddcutil needs the `i2c-dev` module loaded (`lsmod | grep i2c_dev`;
+  if missing, `echo i2c-dev | sudo tee /etc/modules-load.d/i2c-dev.conf`) and
+  the monitor's DDC/CI switched on in its own menu. Sway uses the same keys.
+- Idle (hypridle): lock at 10 min, screens off at 15 min, lock before sleep;
+  fullscreen windows hold it off. Lock screen: hyprlock.
+- Machine-specific monitors and devices go in `~/.config/hypr/local.lua`, which
+  git ignores (e.g. `hl.monitor({ output = "HDMI-A-4", mode = "preferred",
+  position = "0x0", scale = 1 })`); list them with `hyprctl monitors` / `devices`.
+- Check the config without logging in:
+  `Hyprland --verify-config -c ~/.config/hypr/hyprland.lua`.
 
 ### [Commitizen](https://github.com/commitizen/cz-cli)
 ```shell

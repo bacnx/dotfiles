@@ -2,7 +2,7 @@
 # cheatsheet page (docs/), so this file is the cheatsheet's only source.
 #
 # Keep it in step with the configs: a commit that changes a binding in nvim,
-# tmux, zsh, sway or lazygit must change this file too. The pre-commit hook
+# tmux, zsh, sway, Hyprland or lazygit must change this file too. The pre-commit hook
 # (.githooks/pre-commit) refuses the commit otherwise, and `dothelp check`
 # lists nvim leader maps that are missing here.
 #
@@ -353,6 +353,78 @@ rows = [
   { keys = "Esc", desc = "Cancel the region pick" },
   { keys = "VolUp | VolDown", desc = "Volume up / down by 5%", note = "Capped at 100%" },
   { keys = "Mute | MicMute", desc = "Mute speakers / microphone" },
+  { keys = "BrightUp | BrightDown", desc = "Screen brightness up / down by 5%", note = "Laptop backlight, else the monitor over DDC/CI (HDMI/DP)" },
+  { keys = "Mod F2 | Mod F1", desc = "Screen brightness up / down by 5%", note = "For keyboards without brightness keys; scroll waybar's ☀ too" },
+  { keys = "Play | Next | Prev", desc = "Media play-pause / next / previous", note = "playerctl" },
+]
+
+[[group.card]]
+id = "hypr-apps"
+title = "Hyprland: apps and session"
+sub = "Mod is the Super (Windows) key. Mostly the sway keys."
+rows = [
+  { keys = "Mod Return", desc = "Open a terminal (alacritty)" },
+  { keys = "Mod d | Mod Space", desc = "App launcher (fuzzel)" },
+  { keys = "Mod q", desc = "Close the window" },
+  { keys = "Mod c", desc = "Clipboard history", note = "Pick in fuzzel, it is copied again (cliphist)" },
+  { keys = "Mod S-e", desc = "Power menu", note = "Lock, logout, suspend, reboot, shutdown" },
+  { keys = "Mod S-l", desc = "Lock the screen", note = "Also locks by itself after 10 min and before sleep" },
+  { keys = "Mod S-c", desc = "Reload the config", note = "It also reloads on save" },
+  { keys = "Mod n", desc = "Dismiss a notification" },
+  { keys = "Mod S-n", desc = "Dismiss all notifications" },
+]
+
+[[group.card]]
+id = "hypr-windows"
+title = "Hyprland: windows"
+rows = [
+  { keys = "Mod Left | Down | Up | Right", desc = "Focus the window in that direction", note = "Steps through a group's tabs first" },
+  { keys = "Mod S-Left | S-Down | S-Up | S-Right", desc = "Move the window in that direction", note = "Trades places with the previous / next window, in canvas and with canvas off" },
+  { keys = "Mod S-Space", desc = "Float the window, or tile it again" },
+  { keys = "Mod drag", desc = "Move a window", note = "Right-drag resizes it" },
+  { keys = "Mod f", desc = "Fullscreen", note = "The screen won't lock while fullscreen" },
+  { keys = "Mod S-f", desc = "Maximize: fill the screen, keep the bar and gaps" },
+  { keys = "Mod S-minus", desc = "Send the window to the scratchpad" },
+  { keys = "Mod minus", desc = "Show / hide the scratchpad" },
+]
+
+[[group.card]]
+id = "hypr-layout"
+title = "Hyprland: layout and resize"
+rows = [
+  { keys = "Mod b", desc = "Next window opens to the right" },
+  { keys = "Mod v", desc = "Next window opens below" },
+  { keys = "Mod e", desc = "Flip the split of this window" },
+  { keys = "Mod w", desc = "Group the window into tabs, or ungroup" },
+  { keys = "Mod r", desc = "Enter resize mode" },
+  { keys = "Left | Right", desc = "Narrower / wider by 20px", mode = "resize" },
+  { keys = "Up | Down", desc = "Shorter / taller by 20px", mode = "resize" },
+  { keys = "Return | Esc", desc = "Leave resize mode", mode = "resize" },
+  { keys = "Mod g", desc = "Canvas: wide margins around this workspace's windows, or plain tiling", note = "On by default in every new workspace; per workspace; off and on keeps the window order; sized to the screen and the number of columns, refitted as windows come and go; up to 3 columns, more stack in the last" },
+  { keys = "Mod C-Left | C-Right", desc = "Canvas: narrower / wider" },
+]
+
+[[group.card]]
+id = "hypr-workspaces"
+title = "Hyprland: workspaces"
+rows = [
+  { keys = "Mod 1 … 9 | Mod 0", desc = "Go to workspace 1 … 9 / 10" },
+  { keys = "Mod S-1 … 9 | Mod S-0", desc = "Move the window to workspace 1 … 9 / 10" },
+  { keys = "Mod Tab", desc = "Back to the previous workspace" },
+  { keys = "Mod scroll", desc = "Next / previous workspace" },
+]
+
+[[group.card]]
+id = "hypr-media"
+title = "Hyprland: screenshots and media"
+sub = "Media keys work on the lock screen too."
+rows = [
+  { keys = "Print", desc = "Screenshot a region", note = "Saved to ~/Pictures/Screenshots and copied" },
+  { keys = "S-Print", desc = "Screenshot the whole screen" },
+  { keys = "VolUp | VolDown", desc = "Volume up / down by 5%", note = "Capped at 100%" },
+  { keys = "Mute | MicMute", desc = "Mute speakers / microphone" },
+  { keys = "BrightUp | BrightDown", desc = "Screen brightness up / down by 5%", note = "Laptop backlight, else the monitor over DDC/CI (HDMI/DP)" },
+  { keys = "Mod F2 | Mod F1", desc = "Screen brightness up / down by 5%", note = "For keyboards without brightness keys; scroll waybar's ☀ too" },
   { keys = "Play | Next | Prev", desc = "Media play-pause / next / previous", note = "playerctl" },
 ]
 

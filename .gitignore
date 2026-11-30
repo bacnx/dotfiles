@@ -4,6 +4,9 @@ tmux/.config/tmux/plugins/
 # Machine-specific sway config (outputs/inputs), kept local
 sway/.config/sway/config.d/
 
+# Machine-specific Hyprland config (monitors/devices), kept local
+hypr/.config/hypr/local.lua
+
 # Built by `dothelp` from keymaps.toml
 docs/keymaps.json
 

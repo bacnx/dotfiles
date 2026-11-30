@@ -1,6 +1,8 @@
 /* Waybar — Catppuccin Mocha, one full-width frosted bar.
-   The bar is semi-transparent; on SwayFX the compositor blurs what is behind
-   it (sway/.config/sway/swayfx.conf), on plain sway it is just see-through. */
+   The bar is semi-transparent; on SwayFX and Hyprland the compositor blurs
+   what is behind it (swayfx.conf, hyprland.lua), on plain sway it is just
+   see-through. Selectors name both: sway's #mode / .focused, Hyprland's
+   #submap / .active. */
 @define-color base     #1e1e2e;
 @define-color mantle   #181825;
 @define-color crust    #11111b;
@@ -46,11 +48,13 @@ tooltip label { color: @text; padding: 2px 4px; }
 
 /* Modules: no box, just even padding; a soft wash on hover. */
 #mode,
+#submap,
 #window,
 #clock,
 #cpu,
 #memory,
 #temperature,
+#custom-brightness,
 #pulseaudio,
 #custom-network,
 #custom-vpn,
@@ -62,6 +66,7 @@ tooltip label { color: @text; padding: 2px 4px; }
     transition: background 0.2s ease;
 }
 #clock:hover,
+#custom-brightness:hover,
 #pulseaudio:hover,
 #custom-network:hover,
 #custom-vpn:hover {
@@ -83,7 +88,8 @@ tooltip label { color: @text; padding: 2px 4px; }
     color: @text;
     box-shadow: none;
 }
-#workspaces button.focused {
+#workspaces button.focused,
+#workspaces button.active {
     background: alpha(@mauve, 0.85);
     color: @crust;
     font-weight: bold;
@@ -93,12 +99,13 @@ tooltip label { color: @text; padding: 2px 4px; }
     color: @crust;
 }
 
-#mode        { color: @crust; background: alpha(@peach, 0.85); font-weight: bold; }
+#mode, #submap { color: @crust; background: alpha(@peach, 0.85); font-weight: bold; }
 #window      { color: @subtext0; }
 #clock       { color: @lavender; font-weight: bold; }
 #cpu         { color: @blue; }
 #memory      { color: @green; }
 #temperature { color: @teal; }
+#custom-brightness { color: @yellow; }
 #pulseaudio  { color: @mauve; }
 #pulseaudio.muted { color: @overlay0; }
 #custom-network              { color: @sky; }

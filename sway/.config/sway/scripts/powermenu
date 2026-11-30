@@ -2,6 +2,15 @@
 # powermenu — pick lock / logout / suspend / reboot / shutdown in fuzzel.
 set -e
 
+# Shared by sway and Hyprland (hypr/ links to this file).
+if [ -n "${HYPRLAND_INSTANCE_SIGNATURE:-}" ]; then
+    lock() { pidof hyprlock >/dev/null || hyprlock; }
+    logout() { hyprctl dispatch 'hl.dsp.exit()'; }
+else
+    lock() { swaylock -f; }
+    logout() { swaymsg exit; }
+fi
+
 choice=$(printf '%s\n' \
     '  Lock' \
     '  Logout' \
@@ -11,9 +20,9 @@ choice=$(printf '%s\n' \
     fuzzel --dmenu --prompt 'Power: ' --lines 5 --width 20) || exit 0   # Esc cancels
 
 case "$choice" in
-    *Lock)     swaylock -f ;;
-    *Logout)   swaymsg exit ;;
-    *Suspend)  systemctl suspend ;;      # swayidle locks before sleep
+    *Lock)     lock ;;
+    *Logout)   logout ;;
+    *Suspend)  systemctl suspend ;;      # swayidle / hypridle lock before sleep
     *Reboot)   systemctl reboot ;;
     *Shutdown) systemctl poweroff ;;
 esac

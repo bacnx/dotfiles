@@ -9,7 +9,7 @@
 # Images come from $WALLPAPER_DIR (default ~/Pictures/wallpapers), searched
 # recursively, hidden folders (.thumbnails, .git) skipped. Suggested source:
 #   git clone --depth 1 https://github.com/zhichaoh/catppuccin-wallpapers ~/Pictures/wallpapers
-# No folder or no images: sway keeps the solid colour from its config.
+# No folder or no images: the compositor keeps its solid background colour.
 #
 #   wallpaper            set today's image
 #   wallpaper 2026-12-25 set the image for another date (preview)
@@ -32,6 +32,19 @@ user=$(id -un)
 hash=$(printf '%s:%s' "$user" "$day" | cksum | cut -d' ' -f1)
 file=$(printf '%s\n' "$list" | sed -n "$((hash % count + 1))p")
 
-echo "wallpaper: $day -> $file"
-# swaymsg needs SWAYSOCK; sway's config imports it into the systemd user manager.
-swaymsg -q "output * bg \"$file\" fill"
+if [ -n "${HYPRLAND_INSTANCE_SIGNATURE:-}" ]; then
+    # hyprpaper starts with Hyprland: wait up to 5 s for its IPC.
+    i=0
+    until active=$(hyprctl hyprpaper listactive 2>/dev/null); do
+        i=$((i + 1)); [ "$i" -le 20 ] || { echo "wallpaper: hyprpaper not running" >&2; exit 1; }
+        sleep 0.25
+    done
+    # The timer runs this often; only reload when the day's image changed.
+    case $active in *"$file"*) exit 0 ;; esac
+    echo "wallpaper: $day -> $file"
+    hyprctl -q hyprpaper wallpaper ", $file, cover"
+else
+    echo "wallpaper: $day -> $file"
+    # swaymsg needs SWAYSOCK; sway's config imports it into the systemd user manager.
+    swaymsg -q "output * bg \"$file\" fill"
+fi

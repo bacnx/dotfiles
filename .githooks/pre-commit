@@ -19,6 +19,7 @@ pattern_for() {
         tmux/.config/tmux/tmux.conf) echo '^\s*(bind|bind-key|unbind|unbind-key)\>|\<prefix\>' ;;
         zsh/*) echo '\<bindkey\>|^\s*alias\>' ;;
         sway/.config/sway/config) echo '^\s*(bindsym|bindcode|mode)\>' ;;
+        hypr/.config/hypr/*.lua) echo '\<(hl\.)?bind\(|define_submap' ;;
         lazygit/.config/lazygit/config.yml) echo '^\s*-?\s*key:|keybinding' ;;
     esac
 }

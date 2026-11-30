@@ -1,0 +1,26 @@
+// Waybar under Hyprland: config.jsonc with the sway modules swapped for
+// Hyprland's. Started by hyprland.lua as `waybar -c ~/.config/waybar/hyprland.jsonc`.
+// Keys set here win over the included file.
+{
+    "include": ["~/.config/waybar/config.jsonc"],
+
+    "modules-left": ["hyprland/workspaces", "hyprland/submap", "hyprland/window"],
+
+    "hyprland/workspaces": {
+        "disable-scroll": true,
+        "all-outputs": true,
+        "format": "{name}"
+    },
+
+    "hyprland/submap": {
+        "format": "󰩨 {}"
+    },
+
+    // Title of the focused window; hidden on an empty workspace.
+    "hyprland/window": {
+        "format": "{title}",
+        "max-length": 70,
+        "separate-outputs": true,
+        "tooltip": false
+    }
+}
