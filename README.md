@@ -71,6 +71,9 @@ Notes on what the packages link:
   It also links `~/.claude/mods/`, Claude Code mods that `.zshrc` loads into
   every session through `CLAUDE_CODE_PLUGIN_DIRS`. `diff-transparent` draws the
   `/diff` panel on the terminal's own background instead of a painted one.
+  It also links `~/.claude/skills/english-coach/`, the skill that
+  `~/.claude/CLAUDE.md` turns on for every chat reply (English sentences with
+  Vietnamese translations, and corrections of the user's English).
 - `sway` sets a different wallpaper each day: `scripts/wallpaper` picks one
   image per user and date from `~/Pictures/wallpapers` (at login and after
   midnight, via `wallpaper.service`/`.timer`). The images are not in this
