@@ -32,7 +32,7 @@ rows = [
   { keys = "C-d | C-u", desc = "Half page down / up, cursor stays centered" },
   { keys = "Down | Up", desc = "Move by screen line", mode = "n v", note = "With a count (5 Down) it moves real lines" },
   { keys = "g <", desc = "Show the last messages again", note = "Messages pop up bottom-right and fade" },
-  { keys = "y | p", desc = "Yank and paste use the system clipboard", mode = "n v", note = "Through bin/clip" },
+  { keys = "y | p", desc = "Yank and paste use the system clipboard", mode = "n v", note = "Through bin/clip; over ssh yank also reaches your own terminal (OSC 52)" },
   { keys = "L y f", desc = "Copy the file path, relative to cwd" },
   { keys = "L y F", desc = "Copy the absolute file path" },
   { keys = "L y l", desc = "Copy path:line, relative to cwd", mode = "n v", note = "A selection copies path:first-last; handy for pointing Claude Code at code" },
@@ -286,7 +286,7 @@ rows = [
   { keys = "C-s y", desc = "Launch Claude (claude-hatch)" },
   { keys = "C-s r", desc = "Reload the config" },
   { keys = "C-s I", desc = "Install plugins (TPM)" },
-  { keys = "y | Enter", desc = "Copy mode: copy to the system clipboard" },
+  { keys = "y | Enter", desc = "Copy mode: copy to the system clipboard", note = "Over ssh also to your own terminal (OSC 52)" },
 ]
 
 [[group.card]]
@@ -442,7 +442,7 @@ rows = [
   { keys = "ls | la", desc = "eza with icons, folders first" },
   { keys = "ll | lla", desc = "eza long list with git status" },
   { keys = "z dir", desc = "Jump to a folder (zoxide)" },
-  { keys = "cmd | clip", desc = "Copy any command output" },
+  { keys = "cmd | clip", desc = "Copy any command output", note = "Over ssh it lands on your own machine too (OSC 52)" },
   { keys = "dothelp", desc = "Open this cheatsheet" },
   { keys = "dothelp stop", desc = "Stop the cheatsheet server" },
 ]

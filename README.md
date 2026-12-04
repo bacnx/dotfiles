@@ -164,7 +164,10 @@ repo stay portable.
 `bin/clip`, the single entry point Neovim and tmux also use. It picks `win32yank`
 on WSL, else `wl-copy` on Wayland, else `xclip`/`xsel` on X11, and `cmd | clip`
 works as a standalone "copy this" command. On Arch install `wl-clipboard` or
-`xclip`.
+`xclip`. Over ssh a copy also reaches the clipboard of the machine you are
+typing on, through an OSC 52 escape sequence: inside tmux by
+`tmux load-buffer -w`, outside it straight to the terminal (Neovim sends its
+own). Your terminal must allow OSC 52 copy; Alacritty does by default.
 
 ### [Tmux](https://github.com/tmux/tmux/wiki)
 

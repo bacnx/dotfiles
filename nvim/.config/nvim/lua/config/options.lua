@@ -39,11 +39,25 @@ end
 -- bin/clip from this repo (symlinked to ~/.local/bin/clip) picks the backend --
 -- clip.exe / win32yank on WSL, wl-copy on Wayland, xclip or xsel on X11 -- so
 -- the choice is made in one place shared with .zshrc and tmux.
+--
+-- clip also copies to the terminal you are looking at over ssh (OSC 52). In
+-- tmux it does that through tmux; outside tmux it needs /dev/tty, which a
+-- clipboard job does not have, so over ssh Neovim sends OSC 52 itself.
+local function copy(reg)
+  if vim.env.TMUX or not vim.env.SSH_CONNECTION then
+    return "clip -i"
+  end
+  local osc52 = require("vim.ui.clipboard.osc52").copy(reg)
+  return function(lines, regtype)
+    osc52(lines, regtype)
+    vim.fn.system({ "clip", "-i", "--local" }, lines)
+  end
+end
 vim.g.clipboard = {
   name = "clip",
   copy = {
-    ["+"] = "clip -i",
-    ["*"] = "clip -i",
+    ["+"] = copy("+"),
+    ["*"] = copy("*"),
   },
   paste = {
     ["+"] = "clip -o",

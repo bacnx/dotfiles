@@ -2,8 +2,14 @@
 # One clipboard interface, shared by .zshrc, Neovim and tmux so the backend is
 # chosen in exactly one place.
 #
-#   clip -i    stdin     -> clipboard
-#   clip -o    clipboard -> stdout
+#   clip -i            stdin     -> clipboard, local and remote (OSC 52)
+#   clip -i --local    stdin     -> local clipboard only
+#   clip -o            clipboard -> stdout (local clipboard)
+#
+# "Local" is the clipboard of the machine clip runs on. "Remote" is the
+# clipboard of the terminal you are looking at, when that is on another machine
+# (ssh): clip prints an OSC 52 escape sequence and that terminal copies the
+# text. Both are written, so `p` here still pastes what you just yanked.
 #
 # Backend order matches .zshrc: WSL first (on WSL you want the *Windows*
 # clipboard, so this deliberately wins over the WSLg Wayland socket), then
@@ -23,7 +29,7 @@ to_crlf() {
     fi
 }
 
-copy() {
+copy_local() {
     if is_wsl && has win32yank.exe; then
         # clip.exe writes ~6x faster (31ms vs 189ms measured) but encodes stdin in
         # the console codepage, so anything non-ASCII lands in the Windows
@@ -44,6 +50,39 @@ copy() {
     fi
 }
 
+# OSC 52: ESC ] 52 ; c ; <base64 text> BEL. Base64 keeps newlines and escape
+# bytes in the text from ending or corrupting the sequence.
+osc52() {
+    printf '\033]52;c;%s\a' "$(printf '%s' "$1" | base64 | tr -d '\n')"
+}
+
+copy_remote() {
+    if [ -n "$TMUX" ] && has tmux; then
+        # Inside tmux the sequence has to come from tmux itself: a pane's OSC 52
+        # stops at tmux (set-clipboard is "external"), and Neovim runs clip with
+        # no terminal at all. load-buffer -w stores the text as a tmux buffer and
+        # sends OSC 52 to the attached client, if its terminal has the
+        # "clipboard" feature -- with no ssh detection needed here.
+        printf '%s' "$1" | tmux load-buffer -w - 2>/dev/null
+    elif [ -n "$SSH_CONNECTION" ] && (exec 3>/dev/tty) 2>/dev/null; then
+        # Outside tmux, only over ssh: locally the terminal's clipboard is the
+        # one copy_local just wrote. On WSL, SSH_CONNECTION is visible only
+        # because WSLENV passes it through from the Windows sshd. No /dev/tty
+        # (a Neovim job, cron) means nowhere to send it; Neovim then does
+        # OSC 52 itself, see nvim/lua/config/options.lua.
+        osc52 "$1" >/dev/tty
+    fi
+}
+
+copy() {
+    # Read stdin once for both sinks. The trailing "x" keeps the text's own
+    # trailing newlines, which $(...) would strip.
+    text=$(cat; printf x)
+    text=${text%x}
+    printf '%s' "$text" | copy_local
+    [ "$1" = --local ] || copy_remote "$text"
+}
+
 paste() {
     if is_wsl && has win32yank.exe; then
         # win32yank also beats powershell here (94ms vs 166ms), and Get-Clipboard
@@ -61,7 +100,7 @@ paste() {
 }
 
 case "$1" in
-    -i|--copy)  copy ;;
+    -i|--copy)  copy "$2" ;;
     -o|--paste) paste ;;
     # Bare `something | clip` keeps working: no argument plus a piped stdin means
     # copy. Typed on its own at a prompt, stdin is a tty and this prints usage.
@@ -71,5 +110,5 @@ case "$1" in
         else
             copy
         fi ;;
-    *) printf 'usage: %s -i | -o\n' "${0##*/}" >&2; exit 2 ;;
+    *) printf 'usage: %s -i [--local] | -o\n' "${0##*/}" >&2; exit 2 ;;
 esac
