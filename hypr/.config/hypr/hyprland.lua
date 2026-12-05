@@ -65,7 +65,7 @@ hl.on("hyprland.start", function()
     hl.exec_cmd(scripts .. "wallpaper")
 end)
 
--- Today's wallpaper (one image per date from ~/Pictures/wallpapers/landscapes). Checked
+-- Today's wallpaper (one image per date from ~/Pictures/wallpapers). Checked
 -- every 10 min so it changes soon after midnight; a no-op when it hasn't.
 -- Made only with a real session: --verify-config has no monitors, and a
 -- timer there crashes it. The global keeps a reload from adding a second one.

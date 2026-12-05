@@ -6,17 +6,16 @@
 # wallpaper.service at login and by wallpaper.timer after midnight (both part
 # of sway-session.target).
 #
-# Images come from $WALLPAPER_DIR (default ~/Pictures/wallpapers/landscapes,
-# the landscapes folder of the set below), searched
+# Images come from $WALLPAPER_DIR (default ~/Pictures/wallpapers), searched
 # recursively, hidden folders (.thumbnails, .git) skipped. Suggested source:
-#   git clone --depth 1 https://github.com/zhichaoh/catppuccin-wallpapers ~/Pictures/wallpapers
+#   git clone --depth 1 https://github.com/orangci/walls-catppuccin-mocha ~/Pictures/wallpapers
 # No folder or no images: the compositor keeps its solid background colour.
 #
 #   wallpaper            set today's image
 #   wallpaper 2026-12-25 set the image for another date (preview)
 set -eu
 
-dir=${WALLPAPER_DIR:-$HOME/Pictures/wallpapers/landscapes}
+dir=${WALLPAPER_DIR:-$HOME/Pictures/wallpapers}
 day=${1:-$(date +%F)}
 
 [ -d "$dir" ] || { echo "wallpaper: no folder $dir" >&2; exit 0; }

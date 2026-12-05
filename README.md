@@ -86,11 +86,11 @@ Notes on what the packages link:
   `~/.claude/CLAUDE.md` turns on for every chat reply (English sentences with
   Vietnamese translations, and corrections of the user's English).
 - `sway` sets a different wallpaper each day: `scripts/wallpaper` picks one
-  image per user and date from `~/Pictures/wallpapers/landscapes` (at login and after
+  image per user and date from `~/Pictures/wallpapers` (at login and after
   midnight, via `wallpaper.service`/`.timer`). The images are not in this
-  repo; a suggested set (about 370 MB):
+  repo; a suggested set (about 800 MB):
   ```sh
-  git clone --depth 1 https://github.com/zhichaoh/catppuccin-wallpapers ~/Pictures/wallpapers
+  git clone --depth 1 https://github.com/orangci/walls-catppuccin-mocha ~/Pictures/wallpapers
   systemctl --user enable wallpaper.service wallpaper.timer
   ```
   Without the folder sway keeps its solid background colour.
