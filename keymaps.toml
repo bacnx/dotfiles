@@ -284,7 +284,7 @@ rows = [
   { keys = "C-s Space", desc = "Session picker" },
   { keys = "C-s w", desc = "Session picker with windows" },
   { keys = "C-s y", desc = "Launch Claude (claude-hatch)" },
-  { keys = "C-s r", desc = "Reload the config" },
+  { keys = "C-s r", desc = "Reload the config", note = "Reads ~/.config/tmux/tmux.conf" },
   { keys = "C-s I", desc = "Install plugins (TPM)" },
   { keys = "y | Enter", desc = "Copy mode: copy to the system clipboard", note = "Over ssh also to your own terminal (OSC 52)" },
 ]
