@@ -132,6 +132,9 @@ centred, in the item's own colour:
 - Every clickable item (workspaces, clock, brightness, sound, network, VPN,
   tray arrow, power) grows its line from the centre on hover. Items you can't
   click (CPU, memory, temperature, window title) have no hover at all.
+  A new custom module's hover rule must match through its parent,
+  `:hover > #custom-name`: waybar 0.16 never marks a custom module's label
+  as hovered, so `#custom-name:hover` silently does nothing.
 - A mode or submap (resize) is peach and bold text, not a capsule.
 
 The line is a one-colour `linear-gradient(currentColor, currentColor)`

@@ -85,13 +85,16 @@ tooltip label { color: @text; padding: 2px 4px; }
     transition: background-size 0.25s cubic-bezier(0.25, 1, 0.5, 1),
                 color 0.2s cubic-bezier(0.25, 1, 0.5, 1);
 }
+/* Built-in modules mark the label itself as hovered (#clock:hover), but
+   custom modules only mark the box around it, so those match through the
+   parent (:hover > #custom-power); waybar 0.16. */
 #clock:hover,
-#custom-brightness:hover,
 #pulseaudio:hover,
-#custom-network:hover,
-#custom-vpn:hover,
-#custom-tray-arrow:hover,
-#custom-power:hover,
+:hover > #custom-brightness,
+:hover > #custom-network,
+:hover > #custom-vpn,
+:hover > #custom-tray-arrow,
+:hover > #custom-power,
 #workspaces button:hover {
     background-size: 16px 2px;
 }
