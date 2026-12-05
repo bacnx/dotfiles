@@ -1,17 +1,20 @@
 #!/usr/bin/env python3
-"""control.py audio|brightness — the panel behind waybar's sound and screen
-brightness modules: a click on the module opens it just below the bar,
-top-right.
+"""control.py audio|brightness|notifications — the panels behind waybar's
+sound, screen brightness and notification modules: a click on the module
+opens one just below the bar, top-right.
 
-  audio        speaker volume and mute, the output device; microphone volume
-               and mute, the input device; a button to pavucontrol
-  brightness   a brightness slider and presets, through brightness.sh
+  audio          speaker volume and mute, the output device; microphone
+                 volume and mute, the input device; a button to pavucontrol
+  brightness     a brightness slider and presets, through brightness.sh
+  notifications  mako's notifications, newest first, each removable; clear
+                 all and do not disturb, through notifications.sh
 
 Clicking the module again, pressing Esc or clicking any other window closes
 it; opening the other panel replaces it. GTK 3 with gtk-layer-shell
 (packages gtk-layer-shell and python-gobject); sound goes through pactl, so it
 works with PipeWire (pipewire-pulse) and PulseAudio alike.
 """
+import html
 import json
 import os
 import re
@@ -23,9 +26,10 @@ import time
 import gi
 
 gi.require_version("Gdk", "3.0")
+gi.require_version("GdkPixbuf", "2.0")
 gi.require_version("Gtk", "3.0")
 gi.require_version("GtkLayerShell", "0.1")
-from gi.repository import Gdk, Gio, GLib, Gtk, GtkLayerShell  # noqa: E402
+from gi.repository import Gdk, GdkPixbuf, Gio, GLib, Gtk, GtkLayerShell  # noqa: E402
 
 try:                                    # GLib >= 2.84 moved it
     gi.require_version("GLibUnix", "2.0")
@@ -36,6 +40,7 @@ except (ValueError, ImportError):
 
 HERE = os.path.dirname(os.path.realpath(__file__))
 BRIGHTNESS = os.path.join(HERE, "brightness.sh")
+NOTIFICATIONS = os.path.join(HERE, "notifications.sh")
 RUN = os.environ.get("XDG_RUNTIME_DIR", "/tmp")
 PIDFILE = os.path.join(RUN, "waybar-control.pid")   # "<pid> <mode>" of the open panel
 CLOSED = os.path.join(RUN, "waybar-control.closed")  # "<time> <mode>" of the last focus-out close
@@ -50,6 +55,8 @@ CSS = b"""
 @define-color crust    #11111b;
 @define-color mauve    #cba6f7;
 @define-color yellow   #f9e2af;
+@define-color peach    #fab387;
+@define-color pink     #f5c2e7;
 
 * {
     font-family: "JetBrainsMono Nerd Font";
@@ -110,6 +117,28 @@ button:active { background: alpha(@text, 0.14); }
 }
 .preset:hover { background: @surface1; }
 .footer { margin-top: 2px; }
+
+/* Notifications: one row each, icon, bold summary, dim body. */
+.notifications { min-width: 380px; }
+.notifications .title { color: @pink; }
+.note { padding: 8px 4px 8px 6px; }
+.summary { font-weight: bold; }
+.urgent .summary { color: @peach; }
+.low .summary { color: @subtext0; }
+.body { color: @subtext0; }
+.when { color: @overlay0; font-size: 11px; }
+.glyph { color: @pink; font-size: 20px; }
+.close { color: @overlay0; padding: 0 6px; }
+.close:hover { color: @text; }
+.empty { padding: 28px 0; }
+.empty .glyph { color: @overlay0; font-size: 28px; }
+.device.on label { color: @pink; }
+scrollbar, scrollbar trough { background: transparent; border: none; }
+scrollbar slider {
+    min-width: 4px;
+    border-radius: 2px;
+    background: alpha(@text, 0.2);
+}
 
 scale { padding: 6px 0; }
 scale trough {
@@ -504,6 +533,194 @@ class BrightnessPanel(Gtk.Box):
             waybar_brightness()
 
 
+# --- notifications ---------------------------------------------------------
+
+def ago(t):
+    if not t:
+        return ""
+    s = int(time.time() - t)
+    if s < 60:
+        return "now"
+    if s < 3600:
+        return f"{s // 60}m"
+    if s < 86400:
+        return f"{s // 3600}h"
+    return time.strftime("%d %b", time.localtime(t))
+
+
+def plain(text):
+    """Bodies may carry markup (<b>, <a href>, &amp;): show just the text."""
+    return html.unescape(re.sub(r"<[^>]+>", "", text or "")).strip()
+
+
+def note_icon(n, size=32):
+    """The notification's own image or icon, else its app's, else a bell."""
+    icon = n.get("app_icon") or ""
+    if icon.startswith("file://"):
+        icon = icon[7:]
+    if icon.startswith("/"):
+        try:
+            pb = GdkPixbuf.Pixbuf.new_from_file_at_scale(icon, size, size, True)
+            return Gtk.Image.new_from_pixbuf(pb)
+        except GLib.Error:
+            icon = ""
+    gicon = None
+    theme = Gtk.IconTheme.get_default()
+    if icon and theme.has_icon(icon):
+        gicon = Gio.ThemedIcon.new(icon)
+    elif n.get("desktop_entry"):
+        try:
+            info = Gio.DesktopAppInfo.new(n["desktop_entry"] + ".desktop")
+        except TypeError:
+            info = None
+        gicon = info.get_icon() if info else None
+    if gicon is None and theme.has_icon((n.get("app_name") or "").lower()):
+        gicon = Gio.ThemedIcon.new(n["app_name"].lower())
+    if gicon is not None:
+        img = Gtk.Image.new_from_gicon(gicon, Gtk.IconSize.DND)
+        img.set_pixel_size(size)
+        return img
+    w = label("󰂚", "glyph", xalign=0.5)
+    w.set_size_request(size, size)
+    return w
+
+
+class NotificationsPanel(Gtk.Box):
+    def __init__(self, app):
+        super().__init__(orientation=Gtk.Orientation.VERTICAL, spacing=6)
+        self.shown, self.newest, self.whens = None, 0, []
+
+        row, self.count = header("Notifications")
+        self.pack_start(row, False, False, 0)
+
+        scroll = self.scroll = Gtk.ScrolledWindow()
+        scroll.set_policy(Gtk.PolicyType.NEVER, Gtk.PolicyType.AUTOMATIC)
+        self.list = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=0)
+        scroll.add(self.list)
+        self.pack_start(scroll, True, True, 0)
+        self.pack_start(Gtk.Separator(), False, False, 0)
+
+        foot = Gtk.Box(spacing=6, homogeneous=True)
+        foot.get_style_context().add_class("footer")
+        self.dnd = button("󰂛  Do not disturb", "device", self.toggle_dnd)
+        self.clear_all = button("󰎟  Clear all", "device", self.clear)
+        foot.pack_start(self.dnd, True, True, 0)
+        foot.pack_start(self.clear_all, True, True, 0)
+        self.pack_start(foot, False, False, 0)
+
+        self.refresh()
+        GLib.timeout_add_seconds(2, self.refresh)
+
+    def refresh(self):
+        try:
+            notes = json.loads(run(NOTIFICATIONS, "list") or "[]")
+        except json.JSONDecodeError:
+            notes = []
+        dnd = "do-not-disturb" in run("makoctl", "mode").split()
+        ctx = self.dnd.get_style_context()
+        (ctx.add_class if dnd else ctx.remove_class)("on")
+        self.dnd.set_tooltip_text("On: only urgent notifications show" if dnd
+                                  else "Off: every notification shows")
+        self.count.set_text(str(len(notes)) if notes else "")
+        self.clear_all.set_sensitive(bool(notes))
+
+        newest = max((n["id"] for n in notes), default=0)
+        if newest > self.newest:      # all of it counts as read now
+            self.newest = newest
+            detach(NOTIFICATIONS, "seen")
+        key = [(n["id"], n["active"]) for n in notes]
+        if key != self.shown:
+            self.shown = key
+            self.build(notes)
+        for w, t in self.whens:
+            w.set_text(ago(t))
+        return True
+
+    def build(self, notes):
+        for child in self.list.get_children():
+            child.destroy()
+        self.whens = []
+        if not notes:
+            empty = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=6)
+            empty.get_style_context().add_class("empty")
+            empty.pack_start(label("󰂜", "glyph", xalign=0.5), False, False, 0)
+            empty.pack_start(label("No notifications", "hint", xalign=0.5), False, False, 0)
+            self.list.pack_start(empty, False, False, 0)
+        for i, n in enumerate(notes):
+            if i:
+                self.list.pack_start(Gtk.Separator(), False, False, 0)
+            self.list.pack_start(self.note(n), False, False, 0)
+        self.list.show_all()
+        GLib.idle_add(self.fit)
+
+    MAX_HEIGHT = 460
+
+    def fit(self):
+        """Grow the list to its content, up to MAX_HEIGHT, then scroll. The
+        scrolled window can't size itself to wrapped text (its natural
+        height is taken at the wrong width), so measure at the real one."""
+        width = self.scroll.get_allocated_width()
+        if width <= 1:
+            return True               # not laid out yet: try again
+        _min, natural = self.list.get_preferred_height_for_width(width)
+        self.scroll.set_min_content_height(min(natural, self.MAX_HEIGHT))
+        return False
+
+    def note(self, n):
+        box = Gtk.Box(spacing=10)
+        ctx = box.get_style_context()
+        ctx.add_class("note")
+        if n.get("urgency") in ("critical", "high"):
+            ctx.add_class("urgent")
+        elif n.get("urgency") == "low":
+            ctx.add_class("low")
+
+        icon = note_icon(n)
+        icon.set_valign(Gtk.Align.START)
+        box.pack_start(icon, False, False, 0)
+
+        text = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=2)
+        top = Gtk.Box(spacing=8)
+        summary = plain(n.get("summary")) or n.get("app_name") or "Notification"
+        top.pack_start(label(summary, "summary", ellipsize=3, max_width_chars=24), True, True, 0)
+        when = label(ago(n.get("time")), "when", xalign=1.0)
+        self.whens.append((when, n.get("time")))
+        top.pack_end(when, False, False, 0)
+        text.pack_start(top, False, False, 0)
+        body = plain(n.get("body"))
+        if body:
+            b = label(body, "body", wrap=True, lines=3, ellipsize=3, max_width_chars=32)
+            text.pack_start(b, False, False, 0)
+        app = n.get("app_name") or ""
+        if app and app != summary:
+            text.pack_start(label(app, "hint"), False, False, 0)
+        box.pack_start(text, True, True, 0)
+
+        close = button("󰅖", "close", lambda: self.remove(n))
+        close.set_valign(Gtk.Align.START)
+        close.set_tooltip_text("Remove")
+        box.pack_end(close, False, False, 0)
+        return box
+
+    def remove(self, n):
+        if n["active"]:              # still on screen: take it off too
+            run("makoctl", "dismiss", "-n", str(n["id"]))
+        run(NOTIFICATIONS, "hide", str(n["id"]))
+        self.refresh()
+
+    def clear(self):
+        run("makoctl", "dismiss", "--all")
+        run(NOTIFICATIONS, "clear")
+        self.refresh()
+
+    def toggle_dnd(self):
+        run(NOTIFICATIONS, "dnd")
+        self.refresh()
+
+    def stop(self):
+        pass
+
+
 # --- the window ------------------------------------------------------------
 
 class App:
@@ -527,7 +744,9 @@ class App:
         Gtk.StyleContext.add_provider_for_screen(
             Gdk.Screen.get_default(), provider, Gtk.STYLE_PROVIDER_PRIORITY_USER)
 
-        self.panel = (AudioPanel if mode == "audio" else BrightnessPanel)(self)
+        panels = {"audio": AudioPanel, "brightness": BrightnessPanel,
+                  "notifications": NotificationsPanel}
+        self.panel = panels[mode](self)
         ctx = self.panel.get_style_context()
         ctx.add_class("panel")
         ctx.add_class(mode)
@@ -566,8 +785,8 @@ class App:
 
 def main():
     mode = sys.argv[1] if len(sys.argv) > 1 else ""
-    if mode not in ("audio", "brightness"):
-        sys.exit(f"usage: {os.path.basename(sys.argv[0])} audio|brightness")
+    if mode not in ("audio", "brightness", "notifications"):
+        sys.exit(f"usage: {os.path.basename(sys.argv[0])} audio|brightness|notifications")
     if not claim(mode):
         return
     try:

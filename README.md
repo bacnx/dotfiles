@@ -242,10 +242,15 @@ sudo pacman -S --needed sway swaybg swayidle swaylock waybar fuzzel mako grim sl
   which git ignores (e.g. `output HDMI-A-4 scale 1`); list devices with
   `swaymsg -t get_outputs` / `get_inputs`. The CPU temperature sensor
   (`coretemp`) in waybar is Intel-specific: check `sensors`.
-- Clicking waybar's sound or ☀ module opens a panel below it
+- Clicking waybar's sound, ☀ or bell module opens a panel below it
   (`waybar/scripts/control.py`, GTK with gtk-layer-shell): volume and mute for
-  speakers and microphone with a device picker, or a brightness slider with
-  presets. Click again, press Esc or click elsewhere to close it.
+  speakers and microphone with a device picker, a brightness slider with
+  presets, or past notifications with clear all and do not disturb. Click
+  again, press Esc or click elsewhere to close it.
+- Notifications pop up top-right (mako). The bell counts the ones not yet
+  seen; right-click it for do not disturb (only urgent ones show),
+  middle-click to dismiss what is on screen. The history lives in mako
+  (`makoctl history`), so it is lost when mako restarts.
 - Autostarted: mako, fcitx5, nm-applet, blueman-applet, polkit-gnome. Screen
   sharing goes through `xdg-desktop-portal-wlr`, which Arch's sway package already
   routes via `sway-portals.conf`.

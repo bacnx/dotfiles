@@ -7,7 +7,7 @@
 
     "modules-left":   ["sway/workspaces", "sway/mode", "sway/window"],
     "modules-center": ["custom/network", "custom/vpn"],
-    "modules-right":  ["group/systray", "cpu", "memory", "temperature", "custom/brightness", "pulseaudio", "clock", "custom/power"],
+    "modules-right":  ["group/systray", "cpu", "memory", "temperature", "custom/brightness", "pulseaudio", "clock", "custom/notifications", "custom/power"],
 
     "sway/workspaces": {
         "disable-scroll": true,
@@ -140,6 +140,21 @@
     "tray": {
         "icon-size": 16,
         "spacing": 10
+    },
+
+    // Notification bell (scripts/notifications.sh, mako): the number of
+    // notifications not yet seen. Click for the history panel
+    // (scripts/control.py), right-click toggles do not disturb, middle-click
+    // dismisses what is on screen. mako's on-notify hook refreshes it
+    // through signal 10.
+    "custom/notifications": {
+        "exec": "~/.config/waybar/scripts/notifications.sh get",
+        "return-type": "json",
+        "interval": 30,
+        "signal": 10,
+        "on-click": "~/.config/waybar/scripts/control.py notifications",
+        "on-click-right": "~/.config/waybar/scripts/notifications.sh dnd",
+        "on-click-middle": "makoctl dismiss --all"
     },
 
     // Power button at the far right: opens the fuzzel power menu (lock,

@@ -1,27 +1,49 @@
 # mako — Catppuccin Mocha. Dismiss with $mod+n, all with $mod+Shift+n.
+# Past notifications show in waybar's bell panel (scripts/notifications.sh):
+# mako keeps them, the hook notes when each arrived and updates the bell.
+max-history=100
+on-notify=exec ~/.config/waybar/scripts/notifications.sh notified "$id"
+# A glass panel like the bar's (STYLE.md): base at 82% with the compositor's
+# blur behind it, a 1px hairline of text at 8%, 14px corners. The urgency
+# shows in the title's colour, not the border: low dim, normal text, high
+# peach; the body is subtext0 as in the bell panel.
 font=JetBrainsMono Nerd Font 11
-background-color=#1e1e2e
+background-color=#1e1e2ed1
 text-color=#cdd6f4
-border-color=#cba6f7
-progress-color=over #313244
-border-size=2
-border-radius=12
-padding=12
+border-color=#cdd6f414
+progress-color=over #31324499
+border-size=1
+border-radius=14
+padding=14,16
+format=<b>%s</b>\n<span color="#a6adc8">%b</span>
 margin=10
 width=360
 height=160
 max-icon-size=48
 icons=1
+# App icons from Papirus-Dark (STYLE.md); mako doesn't follow a theme's
+# parents, so they are listed after it.
+icon-path=/usr/share/icons/Papirus-Dark:/usr/share/icons/Papirus:/usr/share/icons/hicolor
 anchor=top-right
 default-timeout=5000
 layer=overlay
 
 [urgency=low]
-border-color=#45475a
+format=<b><span color="#a6adc8">%s</span></b>\n<span color="#a6adc8">%b</span>
 
+# Urgent: a peach title, and on screen three times as long; the bell keeps
+# it after.
 [urgency=high]
-border-color=#fab387
-default-timeout=0
+format=<b><span color="#fab387">%s</span></b>\n<span color="#a6adc8">%b</span>
+default-timeout=15000
 
 [app-name=screenshot]
 max-icon-size=96
+
+# Do not disturb (the bell's right-click, or the panel): hide everything
+# but urgent notifications; they still land in the history.
+[mode=do-not-disturb]
+invisible=1
+
+[mode=do-not-disturb urgency=high]
+invisible=0

@@ -20,32 +20,33 @@ hues, no gradients, no pure white or black text.
 | mantle   | `#181825` | Tooltips, a surface sitting on another                     |
 | crust    | `#11111b` | Text on a filled accent (Hyprland's active group tab)      |
 | surface0 | `#313244` | Slider troughs, chips, input fields                        |
-| surface1 | `#45475a` | Selection, a hovered chip, low-urgency border              |
+| surface1 | `#45475a` | Selection, a hovered chip                                  |
 | overlay0 | `#6c7086` | Muted, disabled, placeholder, hint text                    |
 | subtext0 | `#a6adc8` | Secondary text: values, dates, unfocused titles            |
 | text     | `#cdd6f4` | Primary text; at 8% alpha, panel hover washes and hairlines |
 | mauve    | `#cba6f7` | **The accent**: focus, active, selection, borders          |
 
 Mauve is the only accent. It marks what is focused, selected or active: the
-current workspace, fuzzel's prompt and border, mako's border, the lock field,
-the panel's slider. Don't introduce a second accent for the same job.
+current workspace, fuzzel's prompt, the lock field, the panel's slider. Don't introduce a second accent for the same job.
 
 Other Mocha colours have fixed meanings; reuse them, don't reassign them:
 
 | Colour   | Means                                                            |
 |----------|------------------------------------------------------------------|
 | red      | Critical, failure (offline network, wrong password)              |
-| peach    | Needs attention: urgent workspace, high-urgency notice, caps lock, a mode/submap; also the power button |
+| peach    | Needs attention: urgent workspace, an urgent notification's title, caps lock, a mode/submap; also the power button |
 | yellow   | Warning (CPU/memory above threshold); also brightness            |
 | green    | Healthy / connected (memory, VPN)                                |
 | blue     | Confirmed / checking (lock field check); also CPU                |
 | lavender | The clock                                                        |
 | teal     | Temperature                                                      |
 | sky      | Network                                                          |
+| pink     | Notifications (the bell, its panel); dimmed to 60% when none are new |
 
 Each waybar module has one identity colour (the table above, sound is mauve).
 A new module picks an unused Mocha colour and keeps it everywhere it appears,
-its panel included (the sound panel is mauve, the brightness panel yellow).
+its panel included (the sound panel is mauve, the brightness panel yellow,
+the notification panel pink).
 
 The terminal's 16 ANSI colours, cursor and selection are the upstream
 Catppuccin Mocha terminal theme as-is (`alacritty.toml`): programs pick those
@@ -89,9 +90,9 @@ in `swayfx.conf`). Opacity rises with how much you read or type in a surface:
 |-------------------------------|-----------|
 | Bar                           | 0.45      |
 | Terminal                      | 0.80      |
-| Bar panels (`control.py`), launcher (fuzzel) | 0.82 |
+| Bar panels (`control.py`), launcher (fuzzel), notification popups (mako) | 0.82 |
 | Tooltips (mantle)             | 0.92      |
-| Notifications, lock field     | opaque / surface0 at ~0.67 |
+| Lock field                    | surface0 at ~0.67 |
 
 A new layer surface needs a `namespace`, and that namespace must be added to
 the blur `layer_rule` in `hyprland.lua` and get a `layer_effects` block in
@@ -107,18 +108,20 @@ Corner radius grows with the size of the thing:
 | 6      | Groupbar tabs, tray badges                                   |
 | 8      | Panel buttons and chips, the tray capsule, selected rows     |
 | 10     | Windows, tooltips                                            |
-| 12     | Notifications                                                |
-| 14     | Bar panels, launcher, the lock screen field                  |
+| 14     | Bar panels, launcher, notification popups, the lock field    |
 
 Edges:
 
 - **Windows have no border.** Focus is shown by the shadow: only the focused
   window casts one (black at ~20%, range 28).
-- **Surfaces that demand attention** (notifications, the lock field) have a **2px mauve border**; notification borders follow urgency
-  (low surface1, normal mauve, high peach).
-- **Glass panels** (bar panels, the launcher) have a 1px hairline of text at
-  8% alpha instead of a border. A selected row in them is a text wash (12%)
-  with 8px corners, not a filled colour.
+- **Glass panels** (bar panels, the launcher, notification popups) have a
+  1px hairline of text at 8% alpha, never a coloured border. A selected row
+  in them is a text wash (12%) with 8px corners, not a filled colour.
+- **State shows in text colour, not in borders.** A notification's urgency
+  is its title's colour, in the popup and in the bell panel alike: low
+  subtext0, normal text, high peach; the body is subtext0.
+- The lock field is the one surface with a coloured border (2px mauve): it
+  is the only thing on screen and waits for typing.
 
 ## The bar
 
@@ -130,8 +133,9 @@ centred, in the item's own colour:
 - The focused workspace is mauve and bold with its line drawn; an urgent one
   is peach with its line; the rest are overlay0, text on hover.
 - Every clickable item (workspaces, clock, brightness, sound, network, VPN,
-  tray arrow, power) grows its line from the centre on hover. Items you can't
-  click (CPU, memory, temperature, window title) have no hover at all.
+  tray arrow, notifications, power) grows its line from the centre on hover.
+  Items you can't click (CPU, memory, temperature, window title) have no
+  hover at all.
   A new custom module's hover rule must match through its parent,
   `:hover > #custom-name`: waybar 0.16 never marks a custom module's label
   as hovered, so `#custom-name:hover` silently does nothing.
@@ -147,7 +151,8 @@ sense of the Colour rules.
 - Bar: 34px tall, items padded `0 10px` with a 4px vertical margin.
 - Panels: 14px × 16px padding, 6px between rows, about 300px wide.
 - Things opened from the bar appear **under it, anchored top-right, 6px in**
-  (power menu, sound/brightness panels). Notifications: top-right, 10px.
+  (power menu, sound/brightness/notification panels). Notification popups:
+  top-right, 10px.
   The launcher on its own: centred.
 - A popup closes when you click its bar button again, press Esc, or click
   anything else. Opening another popup replaces it.
