@@ -292,8 +292,8 @@ if has sway || has Hyprland; then
         else fail "sway config errors:"; grep -i error <<<"$err" | sed 's/^/        /' | head -5; fi
         if systemctl --user is-enabled -q wallpaper.timer 2>/dev/null; then ok "wallpaper.timer enabled"
         else warn "wallpaper.timer not enabled" "systemctl --user enable wallpaper.service wallpaper.timer"; fi
-        [ -d ~/Pictures/wallpapers ] && ok "~/Pictures/wallpapers exists" ||
-            warn "~/Pictures/wallpapers missing (solid background)" "see README, sway notes"
+        [ -d ~/Pictures/wallpapers/landscapes ] && ok "~/Pictures/wallpapers/landscapes exists" ||
+            warn "~/Pictures/wallpapers/landscapes missing (solid background)" "see README, sway notes"
     fi
 
     if [ -n "${HYPRLAND_INSTANCE_SIGNATURE:-}" ] && has hyprctl; then

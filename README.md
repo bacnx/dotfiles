@@ -86,7 +86,7 @@ Notes on what the packages link:
   `~/.claude/CLAUDE.md` turns on for every chat reply (English sentences with
   Vietnamese translations, and corrections of the user's English).
 - `sway` sets a different wallpaper each day: `scripts/wallpaper` picks one
-  image per user and date from `~/Pictures/wallpapers` (at login and after
+  image per user and date from `~/Pictures/wallpapers/landscapes` (at login and after
   midnight, via `wallpaper.service`/`.timer`). The images are not in this
   repo; a suggested set (about 370 MB):
   ```sh
