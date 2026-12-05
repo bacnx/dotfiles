@@ -226,7 +226,7 @@ another desktop: pick **Sway** in the display manager's session menu.
 ```sh
 sudo pacman -S --needed sway swaybg swayidle swaylock waybar fuzzel mako grim slurp \
     xdg-desktop-portal-wlr network-manager-applet blueman polkit-gnome playerctl \
-    wl-clipboard pavucontrol ttf-jetbrains-mono-nerd
+    wl-clipboard pavucontrol gtk-layer-shell python-gobject ttf-jetbrains-mono-nerd
 ```
 
 - `$mod` is Super. `$mod+Return` terminal (Alacritty), `$mod+d`/`$mod+Space`
@@ -242,6 +242,10 @@ sudo pacman -S --needed sway swaybg swayidle swaylock waybar fuzzel mako grim sl
   which git ignores (e.g. `output HDMI-A-4 scale 1`); list devices with
   `swaymsg -t get_outputs` / `get_inputs`. The CPU temperature sensor
   (`coretemp`) in waybar is Intel-specific: check `sensors`.
+- Clicking waybar's sound or ☀ module opens a panel below it
+  (`waybar/scripts/control.py`, GTK with gtk-layer-shell): volume and mute for
+  speakers and microphone with a device picker, or a brightness slider with
+  presets. Click again, press Esc or click elsewhere to close it.
 - Autostarted: mako, fcitx5, nm-applet, blueman-applet, polkit-gnome. Screen
   sharing goes through `xdg-desktop-portal-wlr`, which Arch's sway package already
   routes via `sway-portals.conf`.
@@ -302,8 +306,8 @@ sudo papirus-folders -C cat-mocha-mauve --theme Papirus-Dark   # mauve folders
   (it changes only when the date does). Same folder as sway.
 - Brightness (`waybar/scripts/brightness.sh`): a laptop backlight through
   brightnessctl, else external monitors over DDC/CI (the HDMI/DP cable)
-  through ddcutil. Brightness keys or `Super+F1/F2`, or scroll the ☀ module in
-  waybar. ddcutil needs the `i2c-dev` module loaded (`lsmod | grep i2c_dev`;
+  through ddcutil. Brightness keys or `Super+F1/F2`, or scroll or click the ☀
+  module in waybar. ddcutil needs the `i2c-dev` module loaded (`lsmod | grep i2c_dev`;
   if missing, `echo i2c-dev | sudo tee /etc/modules-load.d/i2c-dev.conf`) and
   the monitor's DDC/CI switched on in its own menu. Sway uses the same keys.
 - Idle (hypridle): lock at 10 min, screens off at 15 min, lock before sleep;

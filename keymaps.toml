@@ -355,7 +355,7 @@ rows = [
   { keys = "VolUp | VolDown", desc = "Volume up / down by 5%", note = "Capped at 100%" },
   { keys = "Mute | MicMute", desc = "Mute speakers / microphone" },
   { keys = "BrightUp | BrightDown", desc = "Screen brightness up / down by 5%", note = "Laptop backlight, else the monitor over DDC/CI (HDMI/DP)" },
-  { keys = "Mod F2 | Mod F1", desc = "Screen brightness up / down by 5%", note = "For keyboards without brightness keys; scroll waybar's ☀ too" },
+  { keys = "Mod F2 | Mod F1", desc = "Screen brightness up / down by 5%", note = "For keyboards without brightness keys; scroll waybar's ☀ too, or click it for a slider" },
   { keys = "Play | Next | Prev", desc = "Media play-pause / next / previous", note = "playerctl" },
 ]
 
@@ -426,7 +426,7 @@ rows = [
   { keys = "VolUp | VolDown", desc = "Volume up / down by 5%", note = "Capped at 100%" },
   { keys = "Mute | MicMute", desc = "Mute speakers / microphone" },
   { keys = "BrightUp | BrightDown", desc = "Screen brightness up / down by 5%", note = "Laptop backlight, else the monitor over DDC/CI (HDMI/DP)" },
-  { keys = "Mod F2 | Mod F1", desc = "Screen brightness up / down by 5%", note = "For keyboards without brightness keys; scroll waybar's ☀ too" },
+  { keys = "Mod F2 | Mod F1", desc = "Screen brightness up / down by 5%", note = "For keyboards without brightness keys; scroll waybar's ☀ too, or click it for a slider" },
   { keys = "Play | Next | Prev", desc = "Media play-pause / next / previous", note = "playerctl" },
 ]
 

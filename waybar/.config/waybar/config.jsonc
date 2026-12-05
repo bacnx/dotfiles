@@ -67,7 +67,8 @@
     },
 
     // Screen brightness: the laptop backlight, else external monitors over
-    // DDC/CI (scripts/brightness.sh). Scroll to change; the keys refresh it
+    // DDC/CI (scripts/brightness.sh). Click for a panel with a slider and
+    // presets (scripts/control.py), scroll to change; the keys refresh it
     // through signal 9, the interval catches the monitor's own buttons.
     // Hidden when there is nothing to control.
     "custom/brightness": {
@@ -75,16 +76,20 @@
         "return-type": "json",
         "interval": 60,
         "signal": 9,
+        "on-click": "~/.config/waybar/scripts/control.py brightness",
         "on-scroll-up": "~/.config/waybar/scripts/brightness.sh up",
         "on-scroll-down": "~/.config/waybar/scripts/brightness.sh down"
     },
 
+    // Click for a panel (scripts/control.py): speaker and microphone volume,
+    // mute, output and input device, a button to pavucontrol. Right-click
+    // mutes, scroll changes the volume.
     "pulseaudio": {
         "scroll-step": 5,
         "format": "{icon}  {volume}%",
         "format-muted": "󰝟  muted",
         "format-icons": { "headphone": "󰋋", "default": ["󰕿", "󰖀", "󰕾"] },
-        "on-click": "pavucontrol",
+        "on-click": "~/.config/waybar/scripts/control.py audio",
         "on-click-right": "wpctl set-mute @DEFAULT_AUDIO_SINK@ toggle"
     },
 

@@ -187,7 +187,7 @@ hl.window_rule({
 })
 
 -- Frosted glass behind the bar, launcher and notifications.
-hl.layer_rule({ match = { namespace = "^(waybar|launcher|notifications)$" }, blur = true, ignore_alpha = 0.1 })
+hl.layer_rule({ match = { namespace = "^(waybar|waybar-control|launcher|notifications)$" }, blur = true, ignore_alpha = 0.1 })
 
 -- ── Key bindings ────────────────────────────────────────────────────────────
 -- Same keys as sway where they map; keep keymaps.toml (cheatsheet) in step.

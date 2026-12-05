@@ -1,5 +1,6 @@
 #!/bin/sh
-# brightness.sh up|down|get — screen brightness for keys and the waybar module.
+# brightness.sh up|down|set N|get — screen brightness for keys, the waybar
+# module and its panel (control.py).
 #
 # A laptop panel (/sys/class/backlight) goes through brightnessctl. External
 # monitors go over DDC/CI (the HDMI/DP cable) through ddcutil: every monitor
@@ -8,6 +9,8 @@
 #
 #   up | down   change by $BRIGHTNESS_STEP percent (default 5) and refresh
 #               waybar (signal 9)
+#   set N       set to N percent (the waybar panel's slider) and refresh
+#               waybar, unless BRIGHTNESS_REFRESH=0
 #   get         print waybar JSON: {"text", "percentage", "tooltip"}; the text
 #               carries a sun icon that grows with the brightness
 #
@@ -35,6 +38,12 @@ ddc_get() {
         awk '$1 == "VCP" { printf "%d\n", $4 * 100 / $5 }'
 }
 
+ddc_set() {
+    for bus in $(buses); do
+        ddcutil --bus "$bus" --noverify setvcp 10 "$1" 2>/dev/null || return 1
+    done
+}
+
 ddc_change() {    # sign: + or -
     for bus in $(buses); do
         ddcutil --bus "$bus" --noverify setvcp 10 "$1" "$step" 2>/dev/null || return 1
@@ -55,11 +64,30 @@ up | down)
     fi
     pkill -RTMIN+9 -x waybar 2>/dev/null || true
     ;;
+set)
+    pct=${2:-}
+    case $pct in '' | *[!0-9]*) echo "usage: ${0##*/} set PERCENT" >&2; exit 2 ;; esac
+    [ "$pct" -le 100 ] || pct=100
+    if backlight; then
+        brightnessctl -q set "$pct%"
+    else
+        # Wait for a write or read in progress: the panel sends only the
+        # newest value, so none of these pile up.
+        exec 9> "$run/brightness.lock"
+        flock 9
+        ddc_set "$pct" || { rm -f "$cache"; ddc_set "$pct"; }
+    fi
+    [ "${BRIGHTNESS_REFRESH:-1}" = 0 ] || pkill -RTMIN+9 -x waybar 2>/dev/null || true
+    ;;
 get)
     if backlight; then
         pct=$(brightnessctl -m | cut -d, -f4 | tr -d %)
         where="Screen (backlight)"
     else
+        # Not while a write is on the bus: a read then can fail and hide
+        # the module.
+        exec 9> "$run/brightness.lock"
+        flock 9
         bus=$(buses | head -n1)
         [ -n "$bus" ] || { echo '{"text": ""}'; exit 0; }   # no DDC monitor: hide
         pct=$(ddc_get "$bus")
@@ -71,5 +99,5 @@ get)
         "$icon" "$pct" "$pct" "$where" "$pct"
     ;;
 *)
-    echo "usage: ${0##*/} up|down|get" >&2; exit 2 ;;
+    echo "usage: ${0##*/} up|down|set N|get" >&2; exit 2 ;;
 esac
