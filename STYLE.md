@@ -1,0 +1,161 @@
+# Desktop style
+
+The look of the Hyprland desktop and everything drawn on it: waybar and its
+panels, fuzzel, mako, hyprlock, alacritty, GTK/Qt themes. Sway shares the same
+bar, launcher, notifications and terminal, so it follows these rules too.
+Anything new should look like it was always part of this set.
+
+The short version: **Catppuccin Mocha, one font, frosted glass, rounded corners,
+no borders on windows, quiet motion.** The wallpaper shows through, and colour
+marks meaning, never decoration.
+
+## Colour
+
+Catppuccin Mocha only (<https://github.com/catppuccin/catppuccin>). No other
+hues, no gradients, no pure white or black text.
+
+| Name     | Hex       | Role                                                       |
+|----------|-----------|------------------------------------------------------------|
+| base     | `#1e1e2e` | Every surface background (with alpha, see Glass)           |
+| mantle   | `#181825` | Tooltips, a surface sitting on another                     |
+| crust    | `#11111b` | Text on a filled accent (active workspace, mode capsule)   |
+| surface0 | `#313244` | Slider troughs, chips, input fields                        |
+| surface1 | `#45475a` | Selection, a hovered chip, low-urgency border              |
+| overlay0 | `#6c7086` | Muted, disabled, placeholder, hint text                    |
+| subtext0 | `#a6adc8` | Secondary text: values, dates, unfocused titles            |
+| text     | `#cdd6f4` | Primary text; at 8% alpha, hover washes and hairlines      |
+| mauve    | `#cba6f7` | **The accent**: focus, active, selection, borders          |
+
+Mauve is the only accent. It marks what is focused, selected or active: the
+current workspace, fuzzel's prompt and border, mako's border, the lock field,
+the panel's slider. Don't introduce a second accent for the same job.
+
+Other Mocha colours have fixed meanings; reuse them, don't reassign them:
+
+| Colour   | Means                                                            |
+|----------|------------------------------------------------------------------|
+| red      | Critical, failure, destructive (power button, wrong password)    |
+| peach    | Needs attention: urgent workspace, high-urgency notice, caps lock, a mode/submap |
+| yellow   | Warning (CPU/memory above threshold); also brightness            |
+| green    | Healthy / connected (memory, VPN)                                |
+| blue     | Confirmed / checking (lock field check); also CPU                |
+| lavender | The clock                                                        |
+| teal     | Temperature                                                      |
+| sky      | Network                                                          |
+
+Each waybar module has one identity colour (the table above, sound is mauve).
+A new module picks an unused Mocha colour and keeps it everywhere it appears,
+its panel included (the sound panel is mauve, the brightness panel yellow).
+
+Where the colours come from, per tool: `hypr/mocha.lua` (hex without `#`, use
+with `rgba()`), `@define-color` at the top of `waybar/style.css` and of the CSS
+in `waybar/scripts/control.py`, `$vars` in `hyprlock.conf`, literal hex in
+fuzzel/mako/alacritty. Use the tool's own mechanism; add a missing name to the
+list rather than inlining a hex in a rule.
+
+## Type
+
+**JetBrainsMono Nerd Font** for everything: bar, panels, launcher, notices,
+lock screen, terminal, Hyprland's groupbar. No second family.
+
+| Where                         | Size        | Weight              |
+|-------------------------------|-------------|---------------------|
+| Lock screen clock / date      | 96 / 18     | Bold / Regular      |
+| Bar, panels                   | 13px        | Regular; titles Bold |
+| Launcher, terminal            | 12pt        | Regular             |
+| Notifications, groupbar       | 11          | Regular             |
+| Hints and section labels      | 11px        | Regular / Bold      |
+
+Bold marks a title or the current thing (clock, focused workspace, a panel's
+heading), not emphasis inside a sentence. Sentence case everywhere ("Sound
+settings", not "SOUND SETTINGS" or "Sound Settings").
+
+Icons are Nerd Font glyphs, preferably the Material Design set (`󰕾 󰃠 󰍛 󰥔`),
+followed by **two spaces** before text (`󰻠  12%`). App icons: Papirus-Dark.
+A value that changes shows a glyph that changes with it (speaker waves, sun
+size), and a muted or off state gets its own glyph plus overlay0.
+
+## Glass
+
+Surfaces are semi-transparent base, and the compositor blurs what is behind
+them (`decoration.blur` and `hl.layer_rule` in `hyprland.lua`, `layer_effects`
+in `swayfx.conf`). Opacity rises with how much you read or type in a surface:
+
+| Surface                       | base alpha |
+|-------------------------------|-----------|
+| Bar                           | 0.45      |
+| Terminal                      | 0.80      |
+| Bar panels (`control.py`)     | 0.82      |
+| Tooltips (mantle)             | 0.92      |
+| Launcher                      | 0.95      |
+| Notifications, lock field     | opaque / surface0 at ~0.67 |
+
+A new layer surface needs a `namespace`, and that namespace must be added to
+the blur `layer_rule` in `hyprland.lua` and get a `layer_effects` block in
+`swayfx.conf`, or it renders as flat translucent colour.
+
+## Shape
+
+Corner radius grows with the size of the thing:
+
+| Radius | Used for                                                     |
+|--------|--------------------------------------------------------------|
+| 3      | Slider troughs                                               |
+| 6      | Groupbar tabs, tray badges                                   |
+| 8      | Bar items and their hover, workspace capsules, buttons       |
+| 10     | Windows, tooltips                                            |
+| 12     | Launcher, notifications                                      |
+| 14     | Bar panels, the lock screen field                            |
+
+Edges:
+
+- **Windows have no border.** Focus is shown by the shadow: only the focused
+  window casts one (black at ~20%, range 28).
+- **Surfaces that take input or demand attention** (launcher, notifications,
+  lock field) have a **2px mauve border**; notification borders follow urgency
+  (low surface1, normal mauve, high peach).
+- **Glass panels** have a 1px hairline of text at 8% alpha instead of a border.
+
+## Space and placement
+
+- Window gaps: 4 inside, 8 to the screen edge.
+- Bar: 34px tall, items padded `0 10px` with a 4px vertical margin.
+- Panels: 14px × 16px padding, 6px between rows, about 300px wide.
+- Things opened from the bar appear **under it, anchored top-right, 6px in**
+  (power menu, sound/brightness panels). Notifications: top-right, 10px.
+  The launcher on its own: centred.
+- A popup closes when you click its bar button again, press Esc, or click
+  anything else. Opening another popup replaces it.
+
+## Motion
+
+Short and soft, nothing bouncy. One curve everywhere: `smooth`, cubic-bezier
+`(0.25, 1, 0.5, 1)`. Windows pop in from 90%, workspaces slide-fade 15%,
+layers fade. Hover feedback is a background wash of text at 8% (14% when
+pressed) over 0.15–0.2s, never a size or colour jump. No animation that runs
+on its own.
+
+## Writing on screen
+
+Name things by what they do for the user ("Sound settings", "Power menu"),
+in sentence case, with no trailing punctuation on labels. Values are plain:
+`45%`, `muted`, `no device`. A tooltip says what the thing is and how to use it
+in one or two short lines (`Monitor over DDC/CI: 56%\nScroll to change`).
+
+## Config files
+
+- Open each config with one line naming it and the theme:
+  `# mako — Catppuccin Mocha.`
+- Comments say why, not what (`-- No borders: the focused window is marked by
+  its shadow instead.`).
+- Hyprland and sway stay in step: the same tool, keys and look on both unless
+  a compositor can't do it; note the difference where it lives.
+- Before adding a dependency, prefer what is already installed (GTK 3 +
+  gtk-layer-shell + Python for custom panels, fuzzel for pick-from-a-list
+  menus).
+
+## Checking a change
+
+Open what you changed and take a screenshot (`grim`, crop the area) and
+compare it against the bar and an existing popup: same font, same accent,
+same radius tier, blur behind it, nothing brighter or louder than the rest.

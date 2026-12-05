@@ -12,3 +12,13 @@ validates the file and lists nvim leader maps it lacks.
 The pre-commit hook (`.githooks/pre-commit`) blocks a commit that changes
 binding lines without staging `keymaps.toml`. Do not bypass it with
 `--no-verify` unless the user says the binding should stay off the cheatsheet.
+
+## Desktop style
+
+`STYLE.md` defines how the desktop looks: colours and what each one means,
+the font, transparency, corner radii, borders, spacing, placement and motion.
+Before you add or change anything visible on the desktop — Hyprland or sway
+config, waybar modules, CSS or panels, fuzzel, mako, hyprlock, alacritty,
+GTK/Qt themes, or a new popup or tool — read `STYLE.md` and follow it.
+If a change needs something the guide does not cover, or has to break one of
+its rules, say so and update `STYLE.md` in the same change.
