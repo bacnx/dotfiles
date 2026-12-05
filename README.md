@@ -30,6 +30,17 @@ missing. Turn the hook on once per clone:
 git config core.hooksPath .githooks
 ```
 
+## Health check
+
+`dothealth` checks that this machine runs the configs as intended: every Stow
+link in place, the tools they call installed (at the versions they need), and
+each config loading without errors: zsh, tmux (in a throwaway server), Neovim
+(startup, treesitter parsers, `:checkhealth`), delta's bat theme cache,
+starship, `keymaps.toml`, Claude Code, and sway/Hyprland when installed. Each
+problem comes with the command that fixes it, and the exit status is 1 when a
+check fails. `dothealth --fast` skips `:checkhealth`. Needs the `bin` package
+stowed.
+
 ## Install
 
 ### Link configs

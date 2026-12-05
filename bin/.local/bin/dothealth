@@ -1,0 +1,322 @@
+#!/usr/bin/env bash
+# Check that the configs from this repo are linked and working on this machine.
+#
+#   dothealth          run every check
+#   dothealth --fast   skip Neovim's :checkhealth (the slowest check)
+#
+# Each line is OK, WARN (works, but something is missing or out of date) or
+# FAIL (broken), with the command that fixes it where there is one. Exits 1
+# when anything fails. Desktop checks run only for tools that are installed.
+
+set -u
+
+fast=0
+case "${1:-}" in
+    --fast) fast=1 ;;
+    "") ;;
+    *) echo "usage: dothealth [--fast]" >&2; exit 2 ;;
+esac
+
+# ~/.local/bin/dothealth is a Stow symlink into the repo.
+repo=$(readlink -f "$(dirname "$(readlink -f "$0")")/../../..")
+
+if [ -t 1 ]; then
+    G=$'\e[32m' Y=$'\e[33m' R=$'\e[31m' B=$'\e[1;34m' D=$'\e[2m' N=$'\e[0m'
+else
+    G= Y= R= B= D= N=
+fi
+fails=0 warns=0
+ok()   { printf '  %sOK%s    %s\n' "$G" "$N" "$1"; }
+warn() { printf '  %sWARN%s  %s\n' "$Y" "$N" "$1"; [ -n "${2:-}" ] && printf '        %sfix: %s%s\n' "$D" "$2" "$N"; warns=$((warns + 1)); }
+fail() { printf '  %sFAIL%s  %s\n' "$R" "$N" "$1"; [ -n "${2:-}" ] && printf '        %sfix: %s%s\n' "$D" "$2" "$N"; fails=$((fails + 1)); }
+section() { printf '\n%s%s%s\n' "$B" "$1" "$N"; }
+has() { command -v "$1" >/dev/null 2>&1; }
+is_wsl() { [ -n "${WSL_DISTRO_NAME:-}" ] || grep -qi microsoft /proc/version 2>/dev/null; }
+
+# version_ge 0.12.6 0.12 -> true
+version_ge() { [ "$(printf '%s\n%s\n' "$2" "$1" | sort -V | head -1)" = "$2" ]; }
+
+scratch=$(mktemp -d)
+trap 'rm -rf "$scratch"' EXIT
+
+# ---------------------------------------------------------------- links
+section "Links (stow)"
+
+core_pkgs="zsh commitizen bin nvim tmux git bat lazygit herdr starship claude"
+# Desktop packages and the program each one configures.
+declare -A desktop_bin=(
+    [sway]=sway [hypr]=Hyprland [waybar]=waybar [fuzzel]=fuzzel [mako]=mako
+    [swaylock]=swaylock [alacritty]=alacritty [fcitx5]=fcitx5 [qt]=qt6ct
+)
+
+if ! has stow; then
+    fail "stow is not installed" "sudo pacman -S stow  (Debian: sudo apt install stow)"
+else
+    for pkg in $core_pkgs "${!desktop_bin[@]}"; do
+        [ -d "$repo/$pkg" ] || continue
+        out=$(stow -n -v -d "$repo" -t "$HOME" "$pkg" 2>&1)
+        missing=$(grep -c '^LINK' <<<"$out")
+        conflicts=$(grep -iE 'conflict|existing target|cannot stow' <<<"$out" | grep -v 'simulation mode')
+        if [ -n "$conflicts" ]; then
+            fail "$pkg: a file is in the way of a link" "move it aside, then: stow -R $pkg"
+            sed 's/^/        /' <<<"$conflicts" | head -5
+        elif [ "$missing" -gt 0 ]; then
+            if [ -n "${desktop_bin[$pkg]:-}" ] && ! has "${desktop_bin[$pkg]}"; then
+                continue    # desktop package for a program this machine doesn't have
+            fi
+            warn "$pkg: $missing link(s) missing" "cd $repo && stow -R $pkg"
+        else
+            ok "$pkg"
+        fi
+    done
+fi
+
+# Links into the repo whose target was renamed or deleted.
+broken=$(find "$HOME" "$HOME/.config" "$HOME/.local/bin" "$HOME/.claude" -maxdepth 4 -xtype l 2>/dev/null |
+    while read -r l; do
+        case "$(readlink "$l")" in *"$(basename "$repo")"/*) echo "$l" ;; esac
+    done | sort -u)
+if [ -n "$broken" ]; then
+    fail "broken links into the repo:" "rm the link, or stow -R <package>"
+    sed 's/^/        /' <<<"$broken"
+else
+    ok "no broken links into the repo"
+fi
+
+# ---------------------------------------------------------------- tools
+section "Tools"
+
+need() {  # need <command> <why> [min-version] [version-command]
+    local cmd=$1 why=$2 min=${3:-} ver
+    if ! has "$cmd"; then
+        fail "$cmd missing ($why)"
+        return
+    fi
+    if [ -n "$min" ]; then
+        ver=$(${4:-$cmd --version} 2>&1 | grep -oE '[0-9]+\.[0-9]+(\.[0-9]+)?' | head -1)
+        if version_ge "$ver" "$min"; then ok "$cmd $ver"; else fail "$cmd $ver is older than $min ($why)"; fi
+    else
+        ok "$cmd"
+    fi
+}
+
+need zsh "shell"
+need git "dotfiles, nvim plugins"
+need nvim "editor; vim.pack needs 0.12" 0.12
+need tmux "~/.config/tmux needs 3.1" 3.1 "tmux -V"
+need python3 "dothelp cheatsheet" 3.11
+need lazygit "git UI"
+need delta "git pager"
+need rg "telescope live grep"
+need starship "prompt"
+need zoxide "cd replacement"
+need eza "ls replacement"
+need jq "claude statusline"
+need tree-sitter "compiles nvim parsers"
+need cc "compiles nvim parsers"
+
+if has bat; then ok "bat"
+elif has batcat; then ok "bat (as batcat)"
+else fail "bat missing (delta syntax colors)"; fi
+
+if has fd; then ok "fd"
+elif has fdfind; then warn "fd is only installed as fdfind; telescope won't find it" 'ln -s "$(command -v fdfind)" ~/.local/bin/fd'
+else fail "fd missing (telescope file finder)"; fi
+
+if ! has fc-list; then warn "fc-list missing, cannot check for a Nerd Font"
+elif fc-list | grep -qi 'nerd font'; then ok "Nerd Font installed"
+else fail "no Nerd Font installed (icons in nvim, starship, eza)"; fi
+
+# Same order as bin/clip picks a backend.
+if is_wsl; then
+    if has win32yank.exe || has clip.exe; then ok "clipboard: WSL bridge"; else fail "clipboard: win32yank.exe missing" "see README, Requirements"; fi
+elif [ -n "${WAYLAND_DISPLAY:-}" ]; then
+    if has wl-copy; then ok "clipboard: wl-copy"; else fail "clipboard: wl-copy missing" "sudo pacman -S wl-clipboard"; fi
+elif [ -n "${DISPLAY:-}" ]; then
+    if has xclip || has xsel; then ok "clipboard: X11"; else fail "clipboard: xclip/xsel missing" "sudo pacman -S xclip"; fi
+else
+    ok "clipboard: no display, copies go out by OSC 52"
+fi
+
+# ---------------------------------------------------------------- zsh
+section "Zsh"
+
+for f in ~/.zshrc ~/.zshenv; do
+    if [ ! -e "$f" ]; then fail "$f missing" "cd $repo && stow -R zsh"
+    elif err=$(zsh -n "$f" 2>&1); then ok "$f parses"
+    else fail "$f has a syntax error: $err"; fi
+done
+for name in autosuggestions syntax-highlighting; do
+    if [ -f "/usr/share/zsh-$name/zsh-$name.zsh" ] || [ -f "/usr/share/zsh/plugins/zsh-$name/zsh-$name.zsh" ]; then
+        ok "zsh-$name"
+    else
+        warn "zsh-$name not installed" "sudo pacman -S zsh-$name"
+    fi
+done
+
+# ---------------------------------------------------------------- tmux
+section "Tmux"
+
+tmux_conf=~/.config/tmux/tmux.conf
+tpm=~/.config/tmux/plugins/tpm
+if [ ! -f "$tmux_conf" ]; then
+    fail "$tmux_conf missing" "cd $repo && stow -R tmux"
+elif has tmux; then
+    # Source the config into a throwaway server, so the running one is untouched.
+    sock="dothealth-$$"
+    tmux -L "$sock" -f /dev/null new-session -d 'sleep 30' 2>/dev/null
+    err=$(tmux -L "$sock" source-file "$tmux_conf" 2>&1 | grep -v "plugins/tpm/tpm' returned")
+    tmux -L "$sock" kill-server 2>/dev/null
+    if [ -z "$err" ]; then ok "tmux.conf loads without errors"
+    else fail "tmux.conf errors:"; sed 's/^/        /' <<<"$err"; fi
+
+    if [ -x "$tpm/tpm" ]; then
+        ok "TPM installed"
+        # A server started before TPM was cloned never ran it: prefix + I is unbound.
+        if tmux list-sessions >/dev/null 2>&1 && ! tmux list-keys -T prefix I 2>/dev/null | grep -q tpm; then
+            warn "the running tmux server hasn't loaded TPM" "in tmux press prefix + r (C-s r), then prefix + I"
+        fi
+        for p in $(grep -oE "^set -g @plugin '[^']+'" "$tmux_conf" | sed -E "s/.*'(.*)'/\1/"); do
+            [ "$p" = tmux-plugins/tpm ] && continue
+            if [ -d ~/.config/tmux/plugins/"${p##*/}" ]; then ok "tmux plugin ${p##*/}"
+            else warn "tmux plugin ${p##*/} not installed" "in tmux press prefix + I (C-s I)"; fi
+        done
+    else
+        fail "TPM not installed; tmux plugins don't load" "git clone https://github.com/tmux-plugins/tpm $tpm, then prefix + I"
+    fi
+fi
+
+# ---------------------------------------------------------------- neovim
+section "Neovim"
+
+if has nvim; then
+    # Errors in the config itself. Not the treesitter downloads or the mason
+    # installs that headless nvim starts and then aborts by quitting.
+    err=$(timeout 30 nvim --headless +qa 2>&1 |
+        grep -E -A3 'Error detected while processing|^E[0-9]+:|stack traceback' | head -8)
+    if [ -z "$err" ]; then ok "starts without errors"
+    else fail "errors at startup:"; sed 's/^/        /' <<<"$err"; fi
+
+    ts_conf=$repo/nvim/.config/nvim/lua/plugins/treesitter.lua
+    langs=$(grep -oE "install\(\{[^}]*\}" "$ts_conf" 2>/dev/null | grep -oE "'[a-z_]+'" | tr -d "'" | tr '\n' ' ')
+    if [ -n "$langs" ]; then
+        missing=$(timeout 30 nvim --headless -c "lua
+            local m = {}
+            for _, l in ipairs(vim.split('$langs', ' ', { trimempty = true })) do
+                if not pcall(vim.treesitter.language.add, l) or not vim.treesitter.language.add(l) then
+                    m[#m + 1] = l
+                end
+            end
+            io.stdout:write('MISSING:' .. table.concat(m, ' ') .. '\n')" +qa 2>&1 | grep -oE 'MISSING:.*' | cut -d: -f2)
+        if [ -z "$missing" ]; then ok "treesitter parsers: $langs"
+        else warn "treesitter parsers not installed: $missing" "nvim, then :TSUpdate and wait for it to finish"; fi
+    fi
+
+    if [ "$fast" = 0 ]; then
+        timeout 90 nvim --headless "+checkhealth" "+w! $scratch/health.txt" +qa >/dev/null 2>&1
+        if [ -s "$scratch/health.txt" ]; then
+            nerr=$(grep -c 'ERROR' "$scratch/health.txt")
+            nwarn=$(grep -c 'WARNING' "$scratch/health.txt")
+            if [ "$nerr" -gt 0 ]; then
+                fail ":checkhealth: $nerr error(s), $nwarn warning(s)" "nvim +checkhealth"
+                grep 'ERROR' "$scratch/health.txt" | sed 's/^- *[^ ]* *ERROR */        /' | head -8
+            else
+                ok ":checkhealth: no errors ($nwarn warnings, mostly optional tools; nvim +checkhealth)"
+            fi
+        else
+            warn ":checkhealth did not finish in 90s"
+        fi
+    fi
+fi
+
+# ---------------------------------------------------------------- git
+section "Git"
+
+if [ "$(git config --global user.name)" ] && [ "$(git config --global user.email)" ]; then
+    ok "user.name and user.email set"
+else
+    warn "user.name/user.email not set" "put a [user] section in ~/.gitconfig (untracked)"
+fi
+if [ "$(git -C "$repo" config core.hooksPath)" = .githooks ]; then
+    ok "pre-commit hook on in this repo"
+else
+    warn "pre-commit hook is off (keymaps.toml check)" "git -C $repo config core.hooksPath .githooks"
+fi
+
+batbin=$(command -v bat || command -v batcat)
+if [ -n "$batbin" ]; then
+    themes=$("$batbin" --list-themes 2>&1)
+    if grep -q 'not compatible with this version of bat' <<<"$themes"; then
+        fail "bat's theme cache is from an older bat; delta has no syntax colors" "$(basename "$batbin") cache --build"
+    elif grep -q 'Catppuccin Mocha' <<<"$themes"; then
+        ok "bat has the Catppuccin Mocha theme delta uses"
+    else
+        fail "bat's cache lacks Catppuccin Mocha; delta has no syntax colors" "$(basename "$batbin") cache --build"
+    fi
+fi
+
+# ---------------------------------------------------------------- misc
+section "Prompt, cheatsheet, Claude Code"
+
+if has starship; then
+    err=$(starship prompt 2>&1 >/dev/null | head -3)
+    if [ -z "$err" ]; then ok "starship.toml loads"; else warn "starship: $err"; fi
+fi
+
+if has dothelp && has python3; then
+    if out=$(dothelp check 2>&1); then ok "dothelp check (keymaps.toml)"
+    else fail "dothelp check:"; sed 's/^/        /' <<<"$out" | head -10; fi
+else
+    warn "dothelp not on PATH" "cd $repo && stow -R bin"
+fi
+
+settings=~/.claude/settings.json
+if [ -f "$settings" ] && has jq && [ "$(jq -r '.statusLine.command // empty' "$settings")" = "~/.claude/statusline.sh" ]; then
+    ok "claude status line turned on"
+else
+    warn "claude status line is off" "add \"statusLine\": {\"type\": \"command\", \"command\": \"~/.claude/statusline.sh\"} to $settings"
+fi
+if [ -f ~/.claude/CLAUDE.md ]; then ok "~/.claude/CLAUDE.md exists"
+else warn "~/.claude/CLAUDE.md missing (turns on the english-coach skill)"; fi
+case ":${CLAUDE_CODE_PLUGIN_DIRS:-}:" in
+    *"/.claude/mods/"*) ok "claude mods load (CLAUDE_CODE_PLUGIN_DIRS)" ;;
+    *) warn "CLAUDE_CODE_PLUGIN_DIRS has no mods; run this from a zsh started after stowing" ;;
+esac
+
+# ---------------------------------------------------------------- desktop
+if has sway || has Hyprland; then
+    section "Desktop"
+
+    if has sway; then
+        if err=$(sway -C 2>&1 >/dev/null); then ok "sway config valid"
+        else fail "sway config errors:"; grep -i error <<<"$err" | sed 's/^/        /' | head -5; fi
+        if systemctl --user is-enabled -q wallpaper.timer 2>/dev/null; then ok "wallpaper.timer enabled"
+        else warn "wallpaper.timer not enabled" "systemctl --user enable wallpaper.service wallpaper.timer"; fi
+        [ -d ~/Pictures/wallpapers ] && ok "~/Pictures/wallpapers exists" ||
+            warn "~/Pictures/wallpapers missing (solid background)" "see README, sway notes"
+    fi
+
+    if [ -n "${HYPRLAND_INSTANCE_SIGNATURE:-}" ] && has hyprctl; then
+        err=$(hyprctl configerrors 2>&1 | grep -v '^\s*$')
+        if [ -z "$err" ]; then ok "Hyprland config has no errors"
+        else fail "Hyprland config errors:"; sed 's/^/        /' <<<"$err" | head -5; fi
+        for b in hypridle hyprpaper hyprlock; do has "$b" && ok "$b" || warn "$b missing"; done
+    fi
+
+    for b in waybar fuzzel mako alacritty fcitx5 swaylock playerctl wpctl; do
+        has "$b" && ok "$b" || warn "$b missing"
+    done
+    if [ -n "${WAYLAND_DISPLAY:-}" ]; then
+        for p in waybar mako fcitx5; do
+            pgrep -x "$p" >/dev/null && ok "$p running" || warn "$p is not running"
+        done
+    fi
+fi
+
+# ---------------------------------------------------------------- summary
+printf '\n'
+if [ "$fails" -gt 0 ]; then
+    printf '%s%d failed%s, %d warning(s)\n' "$R" "$fails" "$N" "$warns"
+    exit 1
+fi
+printf '%sAll checks passed%s, %d warning(s)\n' "$G" "$N" "$warns"
