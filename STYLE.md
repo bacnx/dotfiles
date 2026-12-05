@@ -47,6 +47,10 @@ Each waybar module has one identity colour (the table above, sound is mauve).
 A new module picks an unused Mocha colour and keeps it everywhere it appears,
 its panel included (the sound panel is mauve, the brightness panel yellow).
 
+The terminal's 16 ANSI colours, cursor and selection are the upstream
+Catppuccin Mocha terminal theme as-is (`alacritty.toml`): programs pick those
+colours, so these roles don't apply inside the terminal.
+
 Where the colours come from, per tool: `hypr/mocha.lua` (hex without `#`, use
 with `rgba()`), `@define-color` at the top of `waybar/style.css` and of the CSS
 in `waybar/scripts/control.py`, `$vars` in `hyprlock.conf`, literal hex in
@@ -85,9 +89,8 @@ in `swayfx.conf`). Opacity rises with how much you read or type in a surface:
 |-------------------------------|-----------|
 | Bar                           | 0.45      |
 | Terminal                      | 0.80      |
-| Bar panels (`control.py`)     | 0.82      |
+| Bar panels (`control.py`), launcher (fuzzel) | 0.82 |
 | Tooltips (mantle)             | 0.92      |
-| Launcher                      | 0.95      |
 | Notifications, lock field     | opaque / surface0 at ~0.67 |
 
 A new layer surface needs a `namespace`, and that namespace must be added to
@@ -104,17 +107,18 @@ Corner radius grows with the size of the thing:
 | 6      | Groupbar tabs, tray badges                                   |
 | 8      | Bar items and their hover, workspace capsules, buttons       |
 | 10     | Windows, tooltips                                            |
-| 12     | Launcher, notifications                                      |
-| 14     | Bar panels, the lock screen field                            |
+| 12     | Notifications                                                |
+| 14     | Bar panels, launcher, the lock screen field                  |
 
 Edges:
 
 - **Windows have no border.** Focus is shown by the shadow: only the focused
   window casts one (black at ~20%, range 28).
-- **Surfaces that take input or demand attention** (launcher, notifications,
-  lock field) have a **2px mauve border**; notification borders follow urgency
+- **Surfaces that demand attention** (notifications, the lock field) have a **2px mauve border**; notification borders follow urgency
   (low surface1, normal mauve, high peach).
-- **Glass panels** have a 1px hairline of text at 8% alpha instead of a border.
+- **Glass panels** (bar panels, the launcher) have a 1px hairline of text at
+  8% alpha instead of a border. A selected row in them is a text wash (12%)
+  with 8px corners, not a filled colour.
 
 ## Space and placement
 
@@ -132,8 +136,9 @@ Edges:
 Short and soft, nothing bouncy. One curve everywhere: `smooth`, cubic-bezier
 `(0.25, 1, 0.5, 1)`. Windows pop in from 90%, workspaces slide-fade 15%,
 layers fade. Hover feedback is a background wash of text at 8% (14% when
-pressed) over 0.15–0.2s, never a size or colour jump. No animation that runs
-on its own.
+pressed) over 0.15–0.2s, never a size or colour jump. The one exception is a
+destructive button (waybar's power button), whose hover washes red at 15%.
+No animation that runs on its own.
 
 ## Writing on screen
 

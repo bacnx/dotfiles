@@ -115,7 +115,7 @@ hl.config({
             font_size    = 11,
             height       = 18,
             rounding     = 6,
-            gradients    = true,
+            gradients    = false,  -- flat tabs: no gradients anywhere
             text_color   = rgba(c.crust),
             text_color_inactive = rgba(c.text),
             col = {

@@ -22,11 +22,11 @@ pos=""
 [ "${1:-}" = bar ] && pos="--anchor=top-right --x-margin=6 --y-margin=6"
 
 choice=$(printf '%s\n' \
-    '  Lock' \
-    '  Logout' \
-    '  Suspend' \
-    '  Reboot' \
-    '  Shutdown' |
+    '󰌾  Lock' \
+    '󰍃  Logout' \
+    '󰒲  Suspend' \
+    '󰜉  Reboot' \
+    '󰐥  Shutdown' |
     # shellcheck disable=SC2086  # $pos is a list of flags
     fuzzel --dmenu --prompt 'Power: ' --lines 5 --width 20 \
         --keyboard-focus=on-demand $pos) || exit 0   # Esc cancels

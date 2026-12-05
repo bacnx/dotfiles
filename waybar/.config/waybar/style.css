@@ -120,16 +120,14 @@ tooltip label { color: @text; padding: 2px 4px; }
     border-radius: 8px;
     transition: background 0.2s ease, color 0.2s ease;
 }
-#custom-tray-arrow:hover {
-    background: alpha(@mauve, 0.15);
-    color: @lavender;
-}
+#custom-tray-arrow:hover { background: alpha(@text, 0.08); }
 #tray {
     padding: 0 8px;
     margin: 5px 4px;
     background: alpha(@surface0, 0.6);
 }
-/* Power button: red, the last thing on the bar. */
+/* Power button: red, the last thing on the bar. Its hover washes red, not
+   text: the one destructive button (STYLE.md, Motion). */
 #custom-power {
     color: @red;
     padding: 0 10px;
@@ -138,7 +136,7 @@ tooltip label { color: @text; padding: 2px 4px; }
     transition: background 0.2s ease;
 }
 #custom-power:hover { background: alpha(@red, 0.15); }
-#tray > .needs-attention { background: alpha(@red, 0.6); border-radius: 6px; }
+#tray > .needs-attention { background: alpha(@peach, 0.6); border-radius: 6px; }
 
 #cpu.warning, #memory.warning        { color: @yellow; }
 #cpu.critical, #memory.critical,

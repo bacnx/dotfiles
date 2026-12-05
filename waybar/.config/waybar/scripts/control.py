@@ -132,7 +132,6 @@ scale slider {
     background-image: none;
     box-shadow: 0 1px 3px alpha(@crust, 0.5);
 }
-scale slider:hover { background: #ffffff; }
 """
 
 

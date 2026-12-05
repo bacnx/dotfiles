@@ -16,7 +16,7 @@
     },
 
     "sway/mode": {
-        "format": "󰩨 {}"
+        "format": "󰩨  {}"
     },
 
     // Title of the focused window; hidden on an empty workspace.
