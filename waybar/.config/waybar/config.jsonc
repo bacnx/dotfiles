@@ -138,10 +138,11 @@
     },
 
     // Power button at the far right: opens the fuzzel power menu (lock,
-    // logout, suspend, reboot, shutdown), the same one as Mod+Shift+e.
+    // logout, suspend, reboot, shutdown), the same one as Mod+Shift+e, just
+    // below the button. Click it again, or any window, to close the menu.
     "custom/power": {
         "format": "󰐥",
         "tooltip-format": "Power menu",
-        "on-click": "~/.config/sway/scripts/powermenu"
+        "on-click": "~/.config/sway/scripts/powermenu bar"
     }
 }

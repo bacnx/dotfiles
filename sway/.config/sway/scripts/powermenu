@@ -1,5 +1,9 @@
 #!/bin/sh
 # powermenu — pick lock / logout / suspend / reboot / shutdown in fuzzel.
+#   powermenu        centred, from Mod+Shift+e
+#   powermenu bar    under waybar's power button, top-right
+# Clicking another window closes it (on-demand focus), and so does running it
+# again while it is open, so the bar button toggles it.
 set -e
 
 # Shared by sway and Hyprland (hypr/ links to this file).
@@ -11,13 +15,21 @@ else
     logout() { swaymsg exit; }
 fi
 
+# fuzzel runs one instance at a time: an open one means "close it".
+if pkill -x fuzzel; then exit 0; fi
+
+pos=""
+[ "${1:-}" = bar ] && pos="--anchor=top-right --x-margin=6 --y-margin=6"
+
 choice=$(printf '%s\n' \
     '  Lock' \
     '  Logout' \
     '  Suspend' \
     '  Reboot' \
     '  Shutdown' |
-    fuzzel --dmenu --prompt 'Power: ' --lines 5 --width 20) || exit 0   # Esc cancels
+    # shellcheck disable=SC2086  # $pos is a list of flags
+    fuzzel --dmenu --prompt 'Power: ' --lines 5 --width 20 \
+        --keyboard-focus=on-demand $pos) || exit 0   # Esc cancels
 
 case "$choice" in
     *Lock)     lock ;;
