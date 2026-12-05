@@ -18,12 +18,12 @@ hues, no gradients, no pure white or black text.
 |----------|-----------|------------------------------------------------------------|
 | base     | `#1e1e2e` | Every surface background (with alpha, see Glass)           |
 | mantle   | `#181825` | Tooltips, a surface sitting on another                     |
-| crust    | `#11111b` | Text on a filled accent (active workspace, mode capsule)   |
+| crust    | `#11111b` | Text on a filled accent (Hyprland's active group tab)      |
 | surface0 | `#313244` | Slider troughs, chips, input fields                        |
 | surface1 | `#45475a` | Selection, a hovered chip, low-urgency border              |
 | overlay0 | `#6c7086` | Muted, disabled, placeholder, hint text                    |
 | subtext0 | `#a6adc8` | Secondary text: values, dates, unfocused titles            |
-| text     | `#cdd6f4` | Primary text; at 8% alpha, hover washes and hairlines      |
+| text     | `#cdd6f4` | Primary text; at 8% alpha, panel hover washes and hairlines |
 | mauve    | `#cba6f7` | **The accent**: focus, active, selection, borders          |
 
 Mauve is the only accent. It marks what is focused, selected or active: the
@@ -34,8 +34,8 @@ Other Mocha colours have fixed meanings; reuse them, don't reassign them:
 
 | Colour   | Means                                                            |
 |----------|------------------------------------------------------------------|
-| red      | Critical, failure, destructive (power button, wrong password)    |
-| peach    | Needs attention: urgent workspace, high-urgency notice, caps lock, a mode/submap |
+| red      | Critical, failure (offline network, wrong password)              |
+| peach    | Needs attention: urgent workspace, high-urgency notice, caps lock, a mode/submap; also the power button |
 | yellow   | Warning (CPU/memory above threshold); also brightness            |
 | green    | Healthy / connected (memory, VPN)                                |
 | blue     | Confirmed / checking (lock field check); also CPU                |
@@ -105,7 +105,7 @@ Corner radius grows with the size of the thing:
 |--------|--------------------------------------------------------------|
 | 3      | Slider troughs                                               |
 | 6      | Groupbar tabs, tray badges                                   |
-| 8      | Bar items and their hover, workspace capsules, buttons       |
+| 8      | Panel buttons and chips, the tray capsule, selected rows     |
 | 10     | Windows, tooltips                                            |
 | 12     | Notifications                                                |
 | 14     | Bar panels, launcher, the lock screen field                  |
@@ -119,6 +119,24 @@ Edges:
 - **Glass panels** (bar panels, the launcher) have a 1px hairline of text at
   8% alpha instead of a border. A selected row in them is a text wash (12%)
   with 8px corners, not a filled colour.
+
+## The bar
+
+The bar has **no backgrounds on its items**: each is just its colour on the
+glass. The only box is the tray capsule, which shows the drawer is open.
+State is shown by **one indicator, a 2px line under an item**, 16px wide and
+centred, in the item's own colour:
+
+- The focused workspace is mauve and bold with its line drawn; an urgent one
+  is peach with its line; the rest are overlay0, text on hover.
+- Every clickable item (workspaces, clock, brightness, sound, network, VPN,
+  tray arrow, power) grows its line from the centre on hover. Items you can't
+  click (CPU, memory, temperature, window title) have no hover at all.
+- A mode or submap (resize) is peach and bold text, not a capsule.
+
+The line is a one-colour `linear-gradient(currentColor, currentColor)`
+background-image, so its width can animate; it is not a gradient in the
+sense of the Colour rules.
 
 ## Space and placement
 
@@ -135,10 +153,9 @@ Edges:
 
 Short and soft, nothing bouncy. One curve everywhere: `smooth`, cubic-bezier
 `(0.25, 1, 0.5, 1)`. Windows pop in from 90%, workspaces slide-fade 15%,
-layers fade. Hover feedback is a background wash of text at 8% (14% when
-pressed) over 0.15–0.2s, never a size or colour jump. The one exception is a
-destructive button (waybar's power button), whose hover washes red at 15%.
-No animation that runs on its own.
+layers fade. On the bar, hover grows the indicator line over 0.25s (see The
+bar). In panels and menus, hover is a background wash of text at 8% (14% when
+pressed) over 0.15–0.2s. Never a size jump. No animation that runs on its own.
 
 ## Writing on screen
 

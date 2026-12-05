@@ -46,7 +46,11 @@ tooltip label { color: @text; padding: 2px 4px; }
 .modules-left  { padding-left: 6px; }
 .modules-right { padding-right: 6px; }
 
-/* Modules: no box, just even padding; a soft wash on hover. */
+/* Modules: no box and no background, just even padding and colour.
+   One indicator runs through the bar: a short line under an item. The
+   active workspace carries a mauve one; hovering anything clickable grows
+   one from the centre in that item's own colour. The line is a one-colour
+   background-image, so GTK can animate its width. */
 #mode,
 #submap,
 #window,
@@ -58,48 +62,66 @@ tooltip label { color: @text; padding: 2px 4px; }
 #pulseaudio,
 #custom-network,
 #custom-vpn,
-#tray {
+#custom-tray-arrow,
+#custom-power {
     background: transparent;
     padding: 0 10px;
     margin: 4px 0;
-    border-radius: 8px;
-    transition: background 0.2s ease;
+}
+
+/* Clickable items: the line, hidden until hovered. */
+#clock,
+#custom-brightness,
+#pulseaudio,
+#custom-network,
+#custom-vpn,
+#custom-tray-arrow,
+#custom-power,
+#workspaces button {
+    background-image: linear-gradient(currentColor, currentColor);
+    background-repeat: no-repeat;
+    background-position: 50% 100%;
+    background-size: 0px 2px;
+    transition: background-size 0.25s cubic-bezier(0.25, 1, 0.5, 1),
+                color 0.2s cubic-bezier(0.25, 1, 0.5, 1);
 }
 #clock:hover,
 #custom-brightness:hover,
 #pulseaudio:hover,
 #custom-network:hover,
-#custom-vpn:hover {
-    background: alpha(@text, 0.08);
+#custom-vpn:hover,
+#custom-tray-arrow:hover,
+#custom-power:hover,
+#workspaces button:hover {
+    background-size: 16px 2px;
 }
 
-/* Workspaces: dim numbers, the focused one in a mauve capsule. */
+/* Workspaces: dim numbers; the focused one turns mauve and bold with its
+   line drawn, an urgent one turns peach. */
 #workspaces { padding: 0; }
 #workspaces button {
     color: @overlay0;
-    background: transparent;
-    padding: 0 9px;
-    margin: 5px 2px;
-    border-radius: 8px;
-    transition: all 0.2s ease;
-}
-#workspaces button:hover {
-    background: alpha(@text, 0.08);
-    color: @text;
+    background-color: transparent;
+    border: none;
+    border-radius: 0;
     box-shadow: none;
+    padding: 0 8px;
+    margin: 4px 1px;
+    min-width: 0;
 }
+#workspaces button:hover { color: @text; }
 #workspaces button.focused,
 #workspaces button.active {
-    background: alpha(@mauve, 0.85);
-    color: @crust;
+    color: @mauve;
     font-weight: bold;
+    background-size: 16px 2px;
 }
 #workspaces button.urgent {
-    background: alpha(@peach, 0.85);
-    color: @crust;
+    color: @peach;
+    background-size: 16px 2px;
 }
 
-#mode, #submap { color: @crust; background: alpha(@peach, 0.85); font-weight: bold; }
+#mode, #submap { color: @peach; font-weight: bold; }
 #window      { color: @subtext0; }
 #clock       { color: @lavender; font-weight: bold; }
 #cpu         { color: @blue; }
@@ -112,30 +134,20 @@ tooltip label { color: @text; padding: 2px 4px; }
 #custom-network.linked       { color: @yellow; }
 #custom-network.disconnected { color: @red; }
 #custom-vpn                  { color: @green; }
-/* Tray drawer: a mauve arrow; the revealed icons sit in a soft surface capsule. */
-#custom-tray-arrow {
-    color: @mauve;
-    padding: 0 8px;
-    margin: 4px 0;
-    border-radius: 8px;
-    transition: background 0.2s ease, color 0.2s ease;
-}
-#custom-tray-arrow:hover { background: alpha(@text, 0.08); }
+/* Tray drawer: a mauve arrow; the revealed icons sit in a soft surface capsule
+   (the one box on the bar: it shows the drawer is open). */
+#custom-tray-arrow { color: @mauve; padding: 0 8px; }
 #tray {
     padding: 0 8px;
     margin: 5px 4px;
+    border-radius: 8px;
     background: alpha(@surface0, 0.6);
 }
-/* Power button: red, the last thing on the bar. Its hover washes red, not
-   text: the one destructive button (STYLE.md, Motion). */
+/* Power button: peach, the last thing on the bar. */
 #custom-power {
-    color: @red;
-    padding: 0 10px;
+    color: @peach;
     margin: 4px 0 4px 4px;
-    border-radius: 8px;
-    transition: background 0.2s ease;
 }
-#custom-power:hover { background: alpha(@red, 0.15); }
 #tray > .needs-attention { background: alpha(@peach, 0.6); border-radius: 6px; }
 
 #cpu.warning, #memory.warning        { color: @yellow; }
