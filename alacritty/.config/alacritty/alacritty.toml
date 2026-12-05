@@ -14,8 +14,8 @@ padding = { x = 12, y = 10 }
 dynamic_padding = true
 decorations = "Full"
 decorations_theme_variant = "Dark"
-# Same translucency as fuzzel (1e1e2ef2) so the desktop reads as one surface.
-opacity = 0.95
+# A little more see-through than fuzzel (1e1e2ef2) so the wallpaper shows.
+opacity = 0.80
 blur = true
 title = "Alacritty"
 dynamic_title = true

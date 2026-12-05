@@ -31,7 +31,7 @@
 
 /* The bar: one glass strip across the whole top edge. */
 window#waybar {
-    background: alpha(@base, 0.65);
+    background: alpha(@base, 0.45);
     color: @text;
 }
 
