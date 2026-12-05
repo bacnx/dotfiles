@@ -47,11 +47,11 @@ cd ~/.dotfiles
 mkdir -p ~/.config/herdr ~/.config/lazygit ~/.local/bin ~/.config/systemd/user
 stow zsh commitizen bin nvim tmux git bat lazygit herdr starship claude
 # Sway desktop (native Linux only)
-stow sway waybar fuzzel mako swaylock alacritty
+stow sway waybar fuzzel mako swaylock alacritty fcitx5
 # Hyprland desktop (native Linux only); hypr shares sway's scripts through
 # links into sway/, so sway itself need not be stowed
 mkdir -p ~/.config/hypr ~/.config/waybar ~/.config/qt6ct ~/.config/Kvantum
-stow hypr qt waybar fuzzel mako alacritty
+stow hypr qt waybar fuzzel mako alacritty fcitx5
 ```
 
 `stow -n -v <package>` is a dry run; `stow -D <package>` removes its links, and
@@ -234,6 +234,22 @@ sudo pacman -S --needed sway swaybg swayidle swaylock waybar fuzzel mako grim sl
 - Autostarted: mako, fcitx5, nm-applet, blueman-applet, polkit-gnome. Screen
   sharing goes through `xdg-desktop-portal-wlr`, which Arch's sway package already
   routes via `sway-portals.conf`.
+
+### Vietnamese typing (fcitx5 + Lotus)
+
+Both desktops autostart fcitx5; the `fcitx5` package sets its profile to US
+keyboard plus [Lotus](https://github.com/LotusInputMethod/fcitx5-lotus), and
+`Ctrl+Space` toggles between them (Telex by default; change it in
+`fcitx5-lotus-settings`). Lotus types through a small root-side server, one per
+user, that must be enabled once:
+
+```sh
+paru -S fcitx5-im fcitx5-lotus-bin
+sudo systemctl enable --now fcitx5-lotus-server@$USER.service
+```
+
+Hyprland exports the IM variables for XWayland, Qt, SDL and GLFW apps; native
+Wayland GTK apps need none. Electron apps want `--enable-wayland-ime`.
 
 ### Hyprland (Wayland desktop)
 

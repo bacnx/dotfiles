@@ -302,6 +302,7 @@ rows = [
   { keys = "Mod S-c", desc = "Reload the config" },
   { keys = "Mod n", desc = "Dismiss a notification" },
   { keys = "Mod S-n", desc = "Dismiss all notifications" },
+  { keys = "C-Space", desc = "Toggle Vietnamese typing (fcitx5 Lotus)", note = "Telex by default; fcitx5-lotus-settings changes it" },
 ]
 
 [[group.card]]
@@ -372,6 +373,7 @@ rows = [
   { keys = "Mod S-c", desc = "Reload the config", note = "It also reloads on save" },
   { keys = "Mod n", desc = "Dismiss a notification" },
   { keys = "Mod S-n", desc = "Dismiss all notifications" },
+  { keys = "C-Space", desc = "Toggle Vietnamese typing (fcitx5 Lotus)", note = "Telex by default; fcitx5-lotus-settings changes it" },
 ]
 
 [[group.card]]

@@ -34,6 +34,12 @@ hl.env("HYPRCURSOR_SIZE", "24")
 hl.env("QT_QPA_PLATFORM", "wayland;xcb")
 hl.env("QT_QPA_PLATFORMTHEME", "qt6ct")
 hl.env("QT_WAYLAND_DISABLE_WINDOWDECORATION", "1")
+-- fcitx5 (Vietnamese through Lotus). Native Wayland GTK apps use text-input-v3,
+-- so GTK_IM_MODULE stays unset; these cover XWayland, Qt, SDL and GLFW apps.
+hl.env("XMODIFIERS", "@im=fcitx")
+hl.env("QT_IM_MODULE", "fcitx")
+hl.env("SDL_IM_MODULE", "fcitx")
+hl.env("GLFW_IM_MODULE", "ibus")
 
 -- ── Autostart ───────────────────────────────────────────────────────────────
 -- Hyprland starts hyprland-session.target and graphical-session.target itself.
