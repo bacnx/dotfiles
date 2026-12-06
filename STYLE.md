@@ -78,7 +78,8 @@ settings", not "SOUND SETTINGS" or "Sound Settings").
 Icons are Nerd Font glyphs, preferably the Material Design set (`󰕾 󰃠 󰍛 󰥔`),
 followed by **two spaces** before text (`󰻠  12%`). App icons: Papirus-Dark.
 A value that changes shows a glyph that changes with it (speaker waves, sun
-size), and a muted or off state gets its own glyph plus overlay0.
+size), and a muted or off state gets its own glyph plus subtext0 (like an
+inactive workspace).
 
 ## Glass
 

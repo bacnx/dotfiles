@@ -136,14 +136,14 @@ tooltip label { color: @text; padding: 2px 4px; }
 #temperature { color: @teal; }
 #custom-brightness { color: @yellow; }
 #pulseaudio  { color: @mauve; }
-#pulseaudio.muted { color: @overlay0; }
+#pulseaudio.muted { color: @subtext0; }
 #custom-network              { color: @sky; }
 #custom-network.linked       { color: @yellow; }
 #custom-network.disconnected { color: @red; }
 #custom-vpn                  { color: @green; }
 #custom-notifications       { color: @pink; }
 #custom-notifications.idle  { color: alpha(@pink, 0.6); }
-#custom-notifications.dnd   { color: @overlay0; }
+#custom-notifications.dnd   { color: @subtext0; }
 /* Tray drawer: a mauve arrow; the revealed icons sit in a soft surface capsule
    (the one box on the bar: it shows the drawer is open). */
 #custom-tray-arrow { color: @mauve; padding: 0 8px; }
