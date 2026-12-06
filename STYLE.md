@@ -131,7 +131,8 @@ State is shown by **one indicator, a 2px line under an item**, 16px wide and
 centred, in the item's own colour:
 
 - The focused workspace is mauve and bold with its line drawn; an urgent one
-  is peach with its line; the rest are overlay0, text on hover.
+  is peach with its line; the rest are subtext0 (like the window title),
+  text on hover.
 - Every clickable item (workspaces, clock, brightness, sound, network, VPN,
   tray arrow, notifications, power) grows its line from the centre on hover.
   Items you can't click (CPU, memory, temperature, window title) have no

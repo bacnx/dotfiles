@@ -103,11 +103,11 @@ tooltip label { color: @text; padding: 2px 4px; }
     background-size: 16px 2px;
 }
 
-/* Workspaces: dim numbers; the focused one turns mauve and bold with its
-   line drawn, an urgent one turns peach. */
+/* Workspaces: subtext0 numbers, like the window title; the focused one
+   turns mauve and bold with its line drawn, an urgent one turns peach. */
 #workspaces { padding: 0; }
 #workspaces button {
-    color: @overlay0;
+    color: @subtext0;
     background-color: transparent;
     border: none;
     border-radius: 0;
