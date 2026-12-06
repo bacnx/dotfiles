@@ -285,7 +285,8 @@ modules), fuzzel, mako and alacritty, and sway's `wallpaper`, `powermenu` and
 
 ```sh
 sudo pacman -Syu --needed hyprland xdg-desktop-portal-hyprland hyprlock hypridle \
-    hyprpaper hyprcursor brightnessctl ddcutil cliphist nwg-look papirus-icon-theme qt6ct kvantum
+    hyprpaper hyprcursor brightnessctl ddcutil cliphist nwg-look papirus-icon-theme qt6ct kvantum \
+    udiskie
 paru -S --needed catppuccin-gtk-theme-mocha catppuccin-cursors-mocha \
     papirus-folders-catppuccin-git kvantum-theme-catppuccin-git
 sudo papirus-folders -C cat-mocha-mauve --theme Papirus-Dark   # mauve folders
@@ -315,6 +316,9 @@ sudo papirus-folders -C cat-mocha-mauve --theme Papirus-Dark   # mauve folders
   module in waybar. ddcutil needs the `i2c-dev` module loaded (`lsmod | grep i2c_dev`;
   if missing, `echo i2c-dev | sudo tee /etc/modules-load.d/i2c-dev.conf`) and
   the monitor's DDC/CI switched on in its own menu. Sway uses the same keys.
+- USB drives mount by themselves at `/run/media/$USER/<label>` (udiskie,
+  autostarted, with a mako notification and no tray icon). Without it
+  nothing mounts them, since Hyprland has no desktop daemon for that.
 - Idle (hypridle): lock at 10 min, screens off at 15 min, lock before sleep;
   fullscreen windows hold it off. Lock screen: hyprlock.
 - Machine-specific monitors and devices go in `~/.config/hypr/local.lua`, which
