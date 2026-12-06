@@ -2,8 +2,10 @@
 # powermenu — pick lock / logout / suspend / reboot / shutdown in fuzzel.
 #   powermenu        centred, from Mod+Shift+e
 #   powermenu bar    under waybar's power button, top-right
-# Clicking another window closes it (on-demand focus), and so does running it
-# again while it is open, so the bar button toggles it.
+# Clicking another window closes it, and so does running it again while it
+# is open, so the bar button toggles it. Exclusive focus, not on-demand:
+# swayfx (0.6.1-2) takes an on-demand surface's focus back as it maps, and
+# fuzzel then quits at once; a click on a window still ends exclusive focus.
 set -e
 
 # Shared by sway and Hyprland (hypr/ links to this file).
@@ -29,7 +31,7 @@ choice=$(printf '%s\n' \
     '󰐥  Shutdown' |
     # shellcheck disable=SC2086  # $pos is a list of flags
     fuzzel --dmenu --prompt 'Power: ' --lines 5 --width 20 \
-        --keyboard-focus=on-demand $pos) || exit 0   # Esc cancels
+        --keyboard-focus=exclusive $pos) || exit 0   # Esc cancels
 
 case "$choice" in
     *Lock)     lock ;;

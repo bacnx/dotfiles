@@ -737,7 +737,15 @@ class App:
         for edge, margin in ((GtkLayerShell.Edge.TOP, 6), (GtkLayerShell.Edge.RIGHT, 6)):
             GtkLayerShell.set_anchor(win, edge, True)
             GtkLayerShell.set_margin(win, edge, margin)
-        GtkLayerShell.set_keyboard_mode(win, GtkLayerShell.KeyboardMode.ON_DEMAND)
+        # swayfx (0.6.1-2) takes an on-demand surface's keyboard focus back
+        # as soon as it maps, which closed the panel at once. Exclusive keeps
+        # it; a click on a window still sends focus-out (sway hands the focus
+        # straight back), so a click elsewhere closes the panel as before.
+        keyboard = (GtkLayerShell.KeyboardMode.EXCLUSIVE
+                    if os.environ.get("SWAYSOCK")
+                    and not os.environ.get("HYPRLAND_INSTANCE_SIGNATURE")
+                    else GtkLayerShell.KeyboardMode.ON_DEMAND)
+        GtkLayerShell.set_keyboard_mode(win, keyboard)
 
         provider = Gtk.CssProvider()
         provider.load_from_data(CSS)
