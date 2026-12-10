@@ -123,6 +123,10 @@ Edges:
   subtext0, normal text, high peach; the body is subtext0.
 - The lock field is the one surface with a coloured border (2px mauve): it
   is the only thing on screen and waits for typing.
+- **Scrollbars in panels** are a 4px pill of text at 20% (35% hovered, 50%
+  dragged) with 2px corners, no track, border or ring, 4px from the content.
+  The GTK theme (Breeze) draws a border line, an inset ring that turns blue
+  on hover, and extra padding, so reset every box property, not only colour.
 
 ## The bar
 
@@ -154,7 +158,11 @@ sense of the Colour rules.
 - Panels: 14px × 16px padding, 6px between rows, about 300px wide.
 - Things opened from the bar appear **under it, anchored top-right, 6px in**
   (power menu, sound/brightness/notification panels). Notification popups:
-  top-right, 10px.
+  top-right, 10px. On swayfx they stack touching, split by their hairline,
+  with the 10px as mako's `--outer-margin`: swayfx blurs mako's whole
+  surface, transparent margins included, so nothing transparent may sit
+  inside it. Notification popups cast no shadow (on swayfx it flashes as a
+  dark box whenever mako resizes its surface).
   The launcher on its own: centred.
 - A popup closes when you click its bar button again, press Esc, or click
   anything else. Opening another popup replaces it.

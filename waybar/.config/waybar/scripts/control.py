@@ -133,12 +133,29 @@ button:active { background: alpha(@text, 0.14); }
 .empty { padding: 28px 0; }
 .empty .glyph { color: @overlay0; font-size: 28px; }
 .device.on label { color: @pink; }
-scrollbar, scrollbar trough { background: transparent; border: none; }
+/* Scrollbar: a thin pill, no track. The GTK theme (Breeze) adds a border
+   line, padding, margins and an inset ring that turns blue on hover, so
+   every box property is reset here, not just the colours. */
+scrollbar, scrollbar trough {
+    background: transparent;
+    border: none;
+    box-shadow: none;
+    padding: 0;
+    margin: 0;
+}
+scrollbar { margin-left: 4px; }
+scrollbar trough { min-width: 4px; }
 scrollbar slider {
     min-width: 4px;
+    min-height: 30px;
+    margin: 0;
+    border: none;
     border-radius: 2px;
+    box-shadow: none;
     background: alpha(@text, 0.2);
 }
+scrollbar slider:hover  { background: alpha(@text, 0.35); }
+scrollbar slider:active { background: alpha(@text, 0.5); }
 
 scale { padding: 6px 0; }
 scale trough {

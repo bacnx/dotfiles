@@ -84,7 +84,19 @@ for_window [class=".*"]   inhibit_idle fullscreen
 for_window [app_id=".*"]  inhibit_idle fullscreen
 
 # ── Autostart ───────────────────────────────────────────────────────────────
-exec mako
+# GTK apps read their theme from gsettings on Wayland. Set at each login, as
+# hyprland.lua does, since another desktop (Plasma) may have changed it.
+exec gsettings set org.gnome.desktop.interface gtk-theme 'catppuccin-mocha-mauve-standard+default' \
+    && gsettings set org.gnome.desktop.interface color-scheme 'prefer-dark' \
+    && gsettings set org.gnome.desktop.interface icon-theme 'Papirus-Dark' \
+    && gsettings set org.gnome.desktop.interface cursor-theme 'catppuccin-mocha-mauve-cursors' \
+    && gsettings set org.gnome.desktop.interface cursor-size 24
+# mako draws all popups on one surface, its margin inside it. swayfx blurs,
+# shadows and rounds that whole surface (blur_ignore_transparent doesn't skip
+# the transparent margin on 0.6.1), so here the surface hugs the popups and
+# the gap to the screen edge comes from the layer's outer margin instead.
+# Stacked popups touch, split by their hairline. Hyprland keeps margin=10.
+exec mako --margin 0 --outer-margin 10
 exec fcitx5 -d --replace
 exec nm-applet --indicator
 exec blueman-applet
