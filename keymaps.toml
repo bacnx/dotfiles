@@ -286,6 +286,7 @@ rows = [
   { keys = "C-s y", desc = "Launch Claude (claude-hatch)" },
   { keys = "C-s r", desc = "Reload the config", note = "Reads ~/.config/tmux/tmux.conf" },
   { keys = "C-s I", desc = "Install plugins (TPM)" },
+  { keys = "C-o", desc = "Toggle copy mode", note = "No prefix; only at a shell prompt, a running program gets the key" },
   { keys = "y | Enter", desc = "Copy mode: copy to the system clipboard", note = "Over ssh also to your own terminal (OSC 52)" },
 ]
 
