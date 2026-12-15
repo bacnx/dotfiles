@@ -11,14 +11,14 @@
 # tmux-claude-hatch picker reads -- so the two screens cannot disagree, and a
 # Claude that crashed simply drops out on the next sync. No Claude Code hooks.
 #
-# Three option names, one per level, because a tree line only sees its own
+# Two option names, one per level, because a tree line only sees its own
 # level plus the *active* pane below it: a Claude waiting in a background pane
 # would be invisible on its window's line. So the most urgent state is rolled
-# up and written at each level:
+# up to the window. Session lines carry no badge (their windows already show
+# it), so nothing is written at that level:
 #
 #   @claude_pane_state   on the pane running Claude
 #   @claude_win_state    on its window  (most urgent of its panes)
-#   @claude_sess_state   on its session (most urgent of its windows)
 #
 # A Claude in a hatch session (claude-<hash>, hidden from the tree) is credited
 # to the window it was launched from, which hatch records in @claude_origin.
@@ -47,7 +47,7 @@ sync() {
       ps -Ao pid=,tty= 2>/dev/null | awk '{ print "P\t" $1 "\t" $2 }'
       # "-" stands in for an unset option: bash's read would otherwise merge the
       # empty fields, and awk's would shift on a trailing one.
-      tmux list-panes -a -F $'T\t#{pane_tty}\t#{pane_id}\t#{window_id}\t#{session_id}\t#{session_name}\t#{?@claude_origin,#{@claude_origin},-}\t#{?@claude_pane_state,#{@claude_pane_state},-}\t#{?@claude_win_state,#{@claude_win_state},-}\t#{?@claude_sess_state,#{@claude_sess_state},-}' 2>/dev/null
+      tmux list-panes -a -F $'T\t#{pane_tty}\t#{pane_id}\t#{window_id}\t#{session_id}\t#{session_name}\t#{?@claude_origin,#{@claude_origin},-}\t#{?@claude_pane_state,#{@claude_pane_state},-}\t#{?@claude_win_state,#{@claude_win_state},-}' 2>/dev/null
       [ -n "$rows" ] && printf '%s\n' "$rows" | sed $'s/^/A\t/'
     } | awk -F'\t' -v prefix="${prefix:-claude-}" '
       function bump(arr, key, state) {
@@ -70,30 +70,21 @@ sync() {
         pane_at[$2] = $3
         win_of[$3] = $4; sess_of[$4] = $5
         hatch[$5] = (index($6, prefix) == 1); origin[$5] = $7
-        have_p[$3] = $8; have_w[$4] = $9; have_s[$5] = $10
+        have_p[$3] = $8; have_w[$4] = $9
         next
       }
       $1 == "A" {
         state = name[$3]; tty = tty_of[$2]
         if (state == "" || !(tty in pane_at)) next   # unknown status, or not in tmux
         p = pane_at[tty]; w = win_of[p]; s = sess_of[w]
-        bump(want_p, p, state); bump(want_w, w, state); bump(want_s, s, state)
+        bump(want_p, p, state); bump(want_w, w, state)
         o = origin[s]
-        if (hatch[s] && (o in sess_of) && !hatch[sess_of[o]]) {
-          bump(want_w, o, state); bump(want_s, sess_of[o], state)
-        }
+        if (hatch[s] && (o in sess_of) && !hatch[sess_of[o]]) bump(want_w, o, state)
       }
       END {
-        # The flag letter picks the level: -p pane, -w window. A session option
-        # takes no letter at all, so it cannot go through emit().
+        # The flag letter picks the level: -p pane, -w window.
         for (p in have_p) emit("p", p, "@claude_pane_state", have_p[p], want_p[p])
         for (w in have_w) emit("w", w, "@claude_win_state",  have_w[w], want_w[w])
-        for (s in have_s) {
-          want = (want_s[s] == "") ? "-" : want_s[s]
-          if (have_s[s] == want) continue
-          if (want == "-") printf "set-option\t-u\t-t\t%s\t@claude_sess_state\n", s
-          else             printf "set-option\t-t\t%s\t@claude_sess_state\t%s\n", s, want
-        }
       }
     '
   )
