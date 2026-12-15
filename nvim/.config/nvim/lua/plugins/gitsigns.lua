@@ -1,6 +1,6 @@
 require('gitsigns').setup({
 
-  -- Ký hiệu hiển thị ở sign column
+  -- Symbols shown in the sign column
   signs = {
     add          = { text = '▎' },
     change       = { text = '▎' },
@@ -10,7 +10,7 @@ require('gitsigns').setup({
     untracked    = { text = '┆' },
   },
 
-  -- Ký hiệu cho hunk đã staged (khác màu với unstaged)
+  -- Symbols for staged hunks (a different colour from unstaged)
   signs_staged = {
     add          = { text = '▎' },
     change       = { text = '▎' },
@@ -20,18 +20,18 @@ require('gitsigns').setup({
   },
   signs_staged_enable = true,
 
-  -- Gắn cả vào file chưa track, để cột sign hiện ┆ trên mọi dòng của file mới
+  -- Attach to untracked files too, so the sign column shows ┆ on every line of a new file
   attach_to_untracked = true,
 
-  -- Hiện blame của dòng hiện tại ở cuối dòng
+  -- Show blame for the current line at the end of the line
   current_line_blame = true,
   current_line_blame_opts = {
     virt_text     = true,
     virt_text_pos = 'eol',   -- 'eol' | 'right_align' | 'overlay'
-    delay         = 800,     -- ms trước khi hiện
+    delay         = 800,     -- ms before it appears
   },
 
-  -- Keymaps — chỉ active trong buffer có git
+  -- Keymaps — only active in buffers under git
   on_attach = function(bufnr)
     local gs = require('gitsigns')
 
@@ -39,7 +39,7 @@ require('gitsigns').setup({
       vim.keymap.set(mode, lhs, rhs, { buffer = bufnr, desc = desc })
     end
 
-    -- Navigation: nhảy giữa các hunk
+    -- Navigation: jump between hunks
     map('n', ']h', function()
       if vim.wo.diff then
         vim.cmd.normal({ ']c', bang = true })
@@ -63,11 +63,11 @@ require('gitsigns').setup({
     map({ 'n', 'v' }, '<leader>ghs', ':Gitsigns stage_hunk<CR>',  'Stage Hunk')
     map({ 'n', 'v' }, '<leader>ghr', ':Gitsigns reset_hunk<CR>',  'Reset Hunk')
 
-    -- Stage / reset toàn bộ buffer
+    -- Stage / reset the whole buffer
     map('n', '<leader>ghS', gs.stage_buffer,  'Stage Buffer')
     map('n', '<leader>ghR', gs.reset_buffer,  'Reset Buffer')
 
-    -- Undo stage hunk vừa stage
+    -- Undo the last staged hunk
     map('n', '<leader>ghu', gs.undo_stage_hunk, 'Undo Stage Hunk')
 
     -- Preview hunk
@@ -85,7 +85,7 @@ require('gitsigns').setup({
     map('n', '<leader>ub',  gs.toggle_current_line_blame, 'Toggle Line Blame')
     map('n', '<leader>uD',  gs.toggle_deleted, 'Toggle Show Deleted')
 
-    -- Text object: chọn hunk như text object (dùng trong visual/operator mode)
+    -- Text object: select a hunk as a text object (in visual/operator mode)
     map({ 'o', 'x' }, 'ih', ':<C-U>Gitsigns select_hunk<CR>', 'Select Hunk')
   end,
 })

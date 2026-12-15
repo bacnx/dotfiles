@@ -22,3 +22,10 @@ config, waybar modules, CSS or panels, fuzzel, mako, hyprlock, alacritty,
 GTK/Qt themes, or a new popup or tool — read `STYLE.md` and follow it.
 If a change needs something the guide does not cover, or has to break one of
 its rules, say so and update `STYLE.md` in the same change.
+
+## Language
+
+Everything in this repo is written in English: code, comments, docs,
+commit messages and the `keymaps.toml` descriptions. Chat with the user
+follows its own rules; it does not change the language of files. The one
+exception is the `english-coach` skill, whose Vietnamese examples are its content.
