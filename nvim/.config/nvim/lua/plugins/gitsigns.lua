@@ -20,6 +20,9 @@ require('gitsigns').setup({
   },
   signs_staged_enable = true,
 
+  -- Gắn cả vào file chưa track, để cột sign hiện ┆ trên mọi dòng của file mới
+  attach_to_untracked = true,
+
   -- Hiện blame của dòng hiện tại ở cuối dòng
   current_line_blame = true,
   current_line_blame_opts = {

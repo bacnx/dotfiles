@@ -75,9 +75,18 @@ local winbar_revision = {
   end,
   cond = in_codediff,
 }
--- Same git tokens as the gitsigns column (see colorscheme.lua).
+-- Same git tokens as the gitsigns column (see colorscheme.lua). The counts come
+-- from gitsigns rather than lualine's own `git diff`, so they follow unsaved
+-- edits and an untracked file shows every line as added. lualine builds each
+-- window's winbar inside that window, so vim.b is its buffer.
 local winbar_diff = {
   "diff",
+  source = function()
+    local s = vim.b.gitsigns_status_dict
+    if s then
+      return { added = s.added, modified = s.changed, removed = s.removed }
+    end
+  end,
   diff_color = {
     added = { fg = t.git.added },
     modified = { fg = t.git.changed },
