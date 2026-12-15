@@ -70,3 +70,14 @@ require("plugins.session")
 require("plugins.startpage")
 require("guess-indent").setup({ auto_cmd = true })
 require("autoclose").setup()
+
+-- <CR> in the completion menu accepts the selected item, or the first one when
+-- none is selected yet (noselect). With the menu closed it falls through to
+-- autoclose's <CR>, which splits a pair like {|} over three lines.
+local autoclose_cr = vim.fn.maparg("<CR>", "i", false, true).callback
+vim.keymap.set("i", "<CR>", function()
+  if vim.fn.pumvisible() == 1 then
+    return vim.fn.complete_info({ "selected" }).selected == -1 and "<C-n><C-y>" or "<C-y>"
+  end
+  return autoclose_cr and autoclose_cr() or "<CR>"
+end, { expr = true, desc = "Accept completion, else newline" })

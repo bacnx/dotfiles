@@ -1,4 +1,6 @@
-vim.opt.completeopt = "menu,menuone,noselect,popup,nearest"
+-- fuzzy: "fb" matches foo_bar, and the menu (LSP items too) is sorted by
+-- match score; that replaces "nearest", which fuzzy turns off.
+vim.opt.completeopt = "menu,menuone,noselect,popup,fuzzy"
 vim.o.autocomplete = true
 
 vim.api.nvim_create_autocmd("FileType", {

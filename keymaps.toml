@@ -123,10 +123,11 @@ rows = [
 [[group.card]]
 id = "complete"
 title = "Completion"
-sub = "The menu opens by itself while you type."
+sub = "The menu opens by itself while you type and matches fuzzily."
 rows = [
   { keys = "C-n | C-p", desc = "Next / previous item", mode = "i", note = "built-in" },
   { keys = "C-y", desc = "Accept the selected item", mode = "i", note = "built-in" },
+  { keys = "Enter", desc = "Accept the selected item, or the first one", mode = "i", note = "Matches are fuzzy: fb finds foo_bar" },
   { keys = "C-e", desc = "Close the menu", mode = "i", note = "built-in" },
   { keys = "Tab", desc = "Pick a match on the command line", mode = "c" },
   { keys = "Up | Down", desc = "Walk command history", mode = "c", note = "Closes the menu first" },
