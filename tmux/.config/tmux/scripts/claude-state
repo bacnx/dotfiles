@@ -4,6 +4,7 @@
 # pane the Claude lives in.
 #
 #   claude-state               sync once
+#   claude-state status        sync, then print a summary for the status bar
 #   claude-state watch <pane>  sync, then keep syncing while <pane> shows the tree
 #
 # The status comes from `claude agents --json` -- the same source the
@@ -102,6 +103,24 @@ sync() {
 }
 
 case "${1:-}" in
+status)
+  # For the status bar's #(...), which tmux runs every status-interval: sync,
+  # then one dot and count per state across every session, most urgent first,
+  # in the tree badges' colours. States nobody is in are left out, and with no
+  # Claude running it prints nothing, separator included.
+  sync
+  tmux list-panes -a -F '#{@claude_pane_state}' 2>/dev/null | awk '
+    { n[$0]++ }
+    END {
+      split("waiting working idle", order, " ")
+      colour["waiting"] = "#f9e2af"; colour["working"] = "#f38ba8"; colour["idle"] = "#a6e3a1"
+      for (i = 1; i <= 3; i++) {
+        s = order[i]
+        if (n[s]) out = out (out == "" ? "" : " ") "#[fg=" colour[s] "]●" n[s]
+      }
+      if (out != "") printf "%s#[fg=#6c7086] │ ", out
+    }'
+  ;;
 watch)
   pane="${2:-}"
   [ -n "$pane" ] || exit 0
