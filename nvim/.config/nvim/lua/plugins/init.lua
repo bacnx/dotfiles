@@ -49,6 +49,7 @@ vim.pack.add({
 })
 
 require("plugins.lsp")
+require("plugins.postern")
 require("plugins.diagnostics")
 require("plugins.formatter")
 require("plugins.telescope")

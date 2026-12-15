@@ -32,7 +32,7 @@ vim.lsp.config("eslint", {
 })
 
 require("mason-lspconfig").setup({
-  ensure_installed = { "lua_ls", "ts_ls", "gopls", "sqls", "eslint" },
+  ensure_installed = { "lua_ls", "ts_ls", "gopls", "eslint" },
   automatic_enable = true,
 })
 
