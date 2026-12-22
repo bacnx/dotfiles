@@ -75,6 +75,73 @@ local winbar_revision = {
   end,
   cond = in_codediff,
 }
+-- Label files git does not track. gitsigns skips ignored files, so without this
+-- they look like clean tracked ones. Tracked files get no label: the diff counts
+-- cover them. Git runs in the background and the result is cached per buffer.
+local git_labels = { ["!!"] = "ignored", ["??"] = "untracked" }
+local winbar_git_label = {
+  function()
+    return vim.b.git_label
+  end,
+  cond = function()
+    return vim.b.git_label ~= nil and not_in_codediff()
+  end,
+}
+local function update_git_label(buf)
+  if not vim.api.nvim_buf_is_valid(buf) or vim.bo[buf].buftype ~= "" then
+    return
+  end
+  local name = vim.api.nvim_buf_get_name(buf)
+  -- Resolve symlinks: stowed configs live in a repo their link path is not in.
+  local path = name ~= "" and vim.uv.fs_realpath(name)
+  if not path then
+    vim.b[buf].git_label = nil
+    return
+  end
+  vim.system({
+    "git",
+    "--no-optional-locks",
+    "--literal-pathspecs", -- names like [id].tsx are not globs
+    "-C",
+    vim.fs.dirname(path),
+    "status",
+    "--porcelain",
+    "--ignored",
+    "--untracked-files=normal",
+    "--",
+    path,
+  }, { text = true }, function(res)
+    vim.schedule(function()
+      if not vim.api.nvim_buf_is_valid(buf) then
+        return
+      end
+      local label = res.code == 0 and git_labels[res.stdout:sub(1, 2)] or nil
+      if vim.b[buf].git_label ~= label then
+        vim.b[buf].git_label = label
+        require("lualine").refresh({ scope = "all", place = { "winbar" } })
+      end
+    end)
+  end)
+end
+vim.api.nvim_create_autocmd({ "BufEnter", "BufWritePost", "FocusGained" }, {
+  group = vim.api.nvim_create_augroup("winbar_git_label", { clear = true }),
+  callback = function(args)
+    -- FocusGained reports no useful buffer; refresh every visible one.
+    if args.event == "FocusGained" then
+      local seen = {}
+      for _, win in ipairs(vim.api.nvim_tabpage_list_wins(0)) do
+        local buf = vim.api.nvim_win_get_buf(win)
+        if not seen[buf] then
+          seen[buf] = true
+          update_git_label(buf)
+        end
+      end
+    else
+      update_git_label(args.buf)
+    end
+  end,
+})
+
 -- Same git tokens as the gitsigns column (see colorscheme.lua). The counts come
 -- from gitsigns rather than lualine's own `git diff`, so they follow unsaved
 -- edits and an untracked file shows every line as added. lualine builds each
@@ -195,10 +262,11 @@ require("lualine").setup({
       winbar_name({ fg = t.text.accent, gui = "bold" }),
       winbar_diff_name({ fg = t.text.accent, gui = "bold" }),
       winbar_revision,
+      winbar_git_label,
       winbar_diff,
     },
   },
   inactive_winbar = {
-    lualine_c = { winbar_dir, winbar_name(), winbar_diff_name(), winbar_revision, winbar_diff },
+    lualine_c = { winbar_dir, winbar_name(), winbar_diff_name(), winbar_revision, winbar_git_label, winbar_diff },
   },
 })
