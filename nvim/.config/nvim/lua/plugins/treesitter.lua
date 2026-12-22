@@ -18,7 +18,11 @@ vim.api.nvim_create_autocmd('PackChanged', {
 -- options in setup(); install() is how to keep parsers present. It runs async
 -- and skips parsers already installed. Compiling needs tree-sitter-cli and a C
 -- compiler. yaml and html are for render-markdown (front matter, inline HTML).
-require('nvim-treesitter').install({ 'go', 'lua', 'javascript', 'sql', 'yaml', 'html', 'c_sharp' })
+-- styled is the CSS inside styled-components templates (styled.div`...`), injected
+-- into the js/ts parsers; its queries inherit css, so it needs that one as well.
+require('nvim-treesitter').install({
+  'go', 'lua', 'javascript', 'typescript', 'tsx', 'css', 'styled', 'sql', 'yaml', 'html', 'c_sharp',
+})
 
 -- ASP.NET files Neovim gives no filetype. An .ashx handler is C# after its
 -- <%@ WebHandler %> directive line (which the C# parser marks as an error); an

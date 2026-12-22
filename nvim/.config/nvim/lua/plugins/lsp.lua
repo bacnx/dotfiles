@@ -31,6 +31,34 @@ vim.lsp.config("eslint", {
   settings = { format = false },
 })
 
+-- styled-components: a tsserver plugin that gives CSS completion, hover and
+-- diagnostics inside styled.div`...`, css`...`, keyframes`...` and
+-- createGlobalStyle`...`. Mason does not package it, so npm installs it into its
+-- own directory, once; delete that directory to get a newer version.
+local styled_plugin = "@styled/typescript-styled-plugin"
+local styled_dir = vim.fs.joinpath(vim.fn.stdpath("data"), "ts-plugins")
+
+vim.lsp.config("ts_ls", {
+  init_options = {
+    plugins = { { name = styled_plugin, location = styled_dir } },
+  },
+})
+
+if not vim.uv.fs_stat(vim.fs.joinpath(styled_dir, "node_modules", styled_plugin))
+  and vim.fn.executable("npm") == 1 then
+  vim.system(
+    { "npm", "install", "--prefix", styled_dir, "--no-audit", "--no-fund", styled_plugin },
+    {},
+    vim.schedule_wrap(function(out)
+      if out.code == 0 then
+        vim.notify("Installed " .. styled_plugin .. "; restart nvim to load it")
+      else
+        vim.notify("Installing " .. styled_plugin .. " failed:\n" .. out.stderr, vim.log.levels.ERROR)
+      end
+    end)
+  )
+end
+
 require("mason-lspconfig").setup({
   ensure_installed = { "lua_ls", "ts_ls", "gopls", "eslint" },
   automatic_enable = true,
