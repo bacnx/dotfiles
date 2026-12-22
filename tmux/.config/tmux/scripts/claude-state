@@ -98,7 +98,7 @@ status)
   # For the status bar's #(...), which tmux runs every status-interval: sync,
   # then one dot and count per state across every session, most urgent first,
   # in the tree badges' colours. States nobody is in are left out, and with no
-  # Claude running it prints nothing, separator included.
+  # Claude running it prints nothing.
   sync
   tmux list-panes -a -F '#{@claude_pane_state}' 2>/dev/null | awk '
     { n[$0]++ }
@@ -109,7 +109,7 @@ status)
         s = order[i]
         if (n[s]) out = out (out == "" ? "" : " ") "#[fg=" colour[s] "]●" n[s]
       }
-      if (out != "") printf "%s#[fg=#6c7086] │ ", out
+      if (out != "") printf "%s", out
     }'
   ;;
 watch)
