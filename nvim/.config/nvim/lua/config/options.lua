@@ -17,6 +17,7 @@ vim.api.nvim_create_autocmd("LspAttach", {
       vim.lsp.completion.enable(true, client.id, args.buf, {
         autotrigger = true,
       })
+      vim.keymap.set("i", "<C-Space>", vim.lsp.completion.get, { buffer = args.buf, desc = "Open LSP completion" })
     end
   end,
 })

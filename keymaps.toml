@@ -62,6 +62,7 @@ rows = [
   { keys = "J | K", desc = "Move selection down / up", mode = "v" },
   { keys = "g q", desc = "Format a motion with conform", mode = "n v" },
   { keys = "( [ { \" '", desc = "Closing pair is typed for you", mode = "i", note = "autoclose.nvim" },
+  { keys = "C-Space", desc = "Open the LSP suggestion list", mode = "i", note = "Where fcitx5 runs, it takes this key first; use C-x C-o there" },
 ]
 
 [[group.card]]
