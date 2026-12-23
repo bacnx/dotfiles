@@ -14,7 +14,7 @@ function keysNode(spec) {
   spec.split(" | ").forEach((combo, i) => {
     if (i) box.append(el("span", "or", "/"));
     // Shell commands and :commands read better as one piece of code.
-    if (/^(:|stow|dothelp|cmd \||z dir)/.test(combo) || /^(lua|go|python|js ts json|css html md yaml|sh|toml)$/.test(combo)) {
+    if (/^(:|stow|dothelp|cmd \||zi? dir|cd \*\*)/.test(combo) || /^(lua|go|python|js ts json|css html md yaml|sh|toml)$/.test(combo)) {
       box.append(el("code", "", combo));
       return;
     }
