@@ -12,6 +12,7 @@ import re
 import os
 import subprocess
 import sys
+import tempfile
 import tomllib
 
 DOCS = os.path.dirname(os.path.abspath(__file__))
@@ -230,10 +231,14 @@ end
 
 def nvim_leader_maps():
     try:
-        res = subprocess.run(
-            ["nvim", "--headless", "-c", "lua " + NVIM_DUMP.replace("\n", " "), "-c", "qa!"],
-            capture_output=True, text=True, timeout=30, cwd=os.path.expanduser("~"),
-        )
+        # A state folder of its own: on exit the config saves the open files for the
+        # start page, and this nvim would replace the user's list with an empty one.
+        with tempfile.TemporaryDirectory() as state:
+            res = subprocess.run(
+                ["nvim", "--headless", "-c", "lua " + NVIM_DUMP.replace("\n", " "), "-c", "qa!"],
+                capture_output=True, text=True, timeout=30, cwd=os.path.expanduser("~"),
+                env={**os.environ, "XDG_STATE_HOME": state},
+            )
     except FileNotFoundError:
         print("keymaps.py: nvim not found, skipping the nvim check", file=sys.stderr)
         return []
