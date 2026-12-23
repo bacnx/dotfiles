@@ -1,14 +1,13 @@
 #!/usr/bin/env python3
-"""Turn keymaps.toml into the data the cheatsheet page loads, and check it.
+"""Show keymaps.toml as the cheatsheet, and check it.
 
-    keymaps.py build         validate keymaps.toml, write docs/keymaps.json
-    keymaps.py check         validate, then list nvim leader maps keymaps.toml lacks
-    keymaps.py serve PORT    serve docs/ on 127.0.0.1:PORT
+    keymaps.py pick     search the bindings in fzf, print the chosen one
+    keymaps.py text     print the whole cheatsheet as plain text
+    keymaps.py check    validate it, then list nvim leader maps keymaps.toml lacks
 
-`dothelp` runs build before it opens the page; the pre-commit hook runs check.
+`dothelp` runs pick and text; the pre-commit hook runs check.
 """
 
-import json
 import re
 import os
 import subprocess
@@ -18,9 +17,8 @@ import tomllib
 DOCS = os.path.dirname(os.path.abspath(__file__))
 REPO = os.path.dirname(DOCS)
 SOURCE = os.path.join(REPO, "keymaps.toml")
-OUTPUT = os.path.join(DOCS, "keymaps.json")
 
-ROW_KEYS = {"keys", "desc", "mode", "note"}
+ROW_KEYS = {"keys", "desc", "mode", "note", "tags"}
 
 
 def fail(msg):
@@ -62,17 +60,132 @@ def load():
                     fail(f"{where}, row {i}: unknown field {', '.join(sorted(extra))}")
                 if not all(isinstance(r.get(k), str) for k in ("keys", "desc")):
                     fail(f"{where}, row {i}: needs keys and desc")
-                if not all(isinstance(r.get(k, ""), str) for k in ("mode", "note")):
-                    fail(f"{where}, row {i}: mode and note are strings")
+                if not all(isinstance(r.get(k, ""), str) for k in ("mode", "note", "tags")):
+                    fail(f"{where}, row {i}: mode, note and tags are strings")
     return groups
 
 
-def build():
-    groups = load()
-    tmp = OUTPUT + ".tmp"
-    with open(tmp, "w") as f:
-        json.dump(groups, f, ensure_ascii=False)
-    os.replace(tmp, OUTPUT)
+# Where the descriptions start. docs/cheatsheet.lua wraps long lines to this column too.
+TEXT_COL = 26
+
+
+def text():
+    """The cheatsheet as plain text. docs/cheatsheet.lua colours it by
+    shape: "# group", "## card", two spaces before keys, more before notes."""
+    out = ["L is Space (the leader)   C- Ctrl   A- Alt   S- Shift   |  or"]
+    for g in load():
+        out += ["", "# " + g["title"]]
+        for c in g.get("card", []):
+            out += ["", "## " + c["title"]]
+            if c.get("sub"):
+                out.append(c["sub"])
+            for r in c["rows"]:
+                mode = "".join(f" [{m}]" for m in r.get("mode", "").split())
+                # Keys too long for the column push the description right.
+                out.append(f"  {r['keys']}".ljust(TEXT_COL - 2) + "  " + r["desc"] + mode)
+                if r.get("note"):
+                    out.append(" " * TEXT_COL + r["note"])
+    print("\n".join(out))
+
+
+# Catppuccin Mocha, with the roles of nvim/lua/config/tokens.lua.
+COLORS = {
+    "app": "180;190;254",    # lavender
+    "topic": "137;180;250",  # blue
+    "keys": "250;179;135",   # peach
+    "mode": "203;166;247",   # mauve
+    "muted": "127;132;156",  # overlay1
+}
+
+MODES = {
+    "n": "normal", "v": "visual", "x": "visual", "o": "operator-pending",
+    "i": "insert", "c": "command line", "ins": "insert", "cmd": "normal (vi command)",
+}
+
+
+def paint(role, s, bold=False):
+    return f"\033[{'1;' if bold else ''}38;2;{COLORS[role]}m{s}\033[0m"
+
+
+def spell_out(keys):
+    """'L g h' -> 'Space g h', 'C-S-a' -> 'Ctrl+Shift+a'."""
+    names = {"C": "Ctrl", "A": "Alt", "S": "Shift"}
+    combos = []
+    for combo in keys.split(" | "):
+        caps = combo.split(" ")
+        if caps[0] == "L" and len(caps) > 1:
+            caps[0] = "Space"
+        combos.append(" ".join(
+            re.sub(r"^(?:[CAS]-)+(?=.)", lambda m: "".join(names[k] + "+" for k in m[0][::2]), cap)
+            for cap in caps
+        ))
+    return " | ".join(combos)
+
+
+def entries():
+    """One dict per row, with the app and topic it belongs to. Cards outside
+    the Neovim group name their app in the title: "Sway: windows", "tmux"."""
+    for g in load():
+        for c in g.get("card", []):
+            if g["title"] == "Neovim":
+                app, topic = "Neovim", c["title"]
+            else:
+                app, _, topic = c["title"].partition(": ")
+            for r in c["rows"]:
+                yield {**r, "app": app, "topic": topic, "sub": c.get("sub", ""),
+                       "modes": r.get("mode", "n" if app == "Neovim" else "").split()}
+
+
+def details(e):
+    """Everything about one binding, coloured, for the terminal."""
+    place = paint("app", e["app"], bold=True)
+    if e["topic"]:
+        place += paint("muted", " > ") + paint("topic", e["topic"], bold=True)
+    fields = [("Keys", paint("keys", spell_out(e["keys"]), bold=True)), ("Action", e["desc"])]
+    if e["modes"]:
+        names = dict.fromkeys(MODES.get(m, m) for m in e["modes"])
+        fields.append(("Mode", paint("mode", ", ".join(names))))
+    if e.get("note"):
+        fields.append(("Note", e["note"]))
+    if e.get("tags"):
+        fields.append(("Tags", paint("topic", e["tags"])))
+    if e["sub"]:
+        fields.append(("Section", e["sub"]))
+    return "\n".join([place] + [f"  {paint('muted', k.ljust(8))} {v}" for k, v in fields])
+
+
+def pick():
+    rows = list(entries())
+    head = ("APP", "TOPIC", "KEYS", "MODE", "ACTION")
+    cells = [(e["app"], e["topic"], re.sub(r"(^|\| )L (?=\S)", r"\1Space ", e["keys"]),
+              " ".join(e["modes"]), e["desc"]) for e in rows]
+    # One long key list must not widen the column for every row; it is cut here,
+    # and the row's tail still has it in full.
+    widths = [min(24, max(len(c[i]) for c in cells + [head])) for i in range(4)]
+
+    def line(c, roles):
+        fit = [s if len(s) <= w else s[:w - 1] + "…" for s, w in zip(c, widths)]
+        out = [paint(role, s.ljust(w)) for role, s, w in zip(roles, fit, widths)]
+        return "  ".join(out + [c[4]])
+
+    lines = ["\t" + line(head, ["muted"] * 4)]
+    for i, (e, c) in enumerate(zip(rows, cells)):
+        # Tags, notes and spelled-out keys trail the row, so "ctrl" finds C- too.
+        extra = [x for x in (e.get("tags"), e.get("note"), spell_out(e["keys"])) if x and x != c[2]]
+        tail = "  " + paint("muted", " · ".join(extra)) if extra else ""
+        lines.append(f"{i}\t" + line(c, ("app", "topic", "keys", "mode")) + tail)
+
+    # fzf puts the best match first; "begin" lets the columns beat the notes on a tie.
+    res = subprocess.run(
+        ["fzf", "--ansi", "--delimiter=\t", "--with-nth=2", "--header-lines=1",
+         "--layout=reverse", "--height=100%", "--no-multi", "--no-hscroll",
+         "--tiebreak=begin,index", "--prompt=keys> "],
+        input="\n".join(lines), stdout=subprocess.PIPE, text=True,
+    )
+    if res.returncode == 0:
+        print(details(rows[int(res.stdout.split("\t", 1)[0])]))
+    elif res.returncode not in (1, 130):  # 1 no match, 130 Esc
+        sys.exit(res.returncode)
 
 
 def normalize(lhs):
@@ -155,32 +268,14 @@ def check():
     print("keymaps.toml is valid and lists every nvim leader map.")
 
 
-def serve(port):
-    """http.server with Cache-Control: no-cache, so the browser revalidates
-    app.js and keymaps.json on every load instead of keeping an old copy."""
-    import functools
-    import http.server
-
-    class Handler(http.server.SimpleHTTPRequestHandler):
-        def end_headers(self):
-            self.send_header("Cache-Control", "no-cache")
-            super().end_headers()
-
-        def log_message(self, *args):
-            pass
-
-    handler = functools.partial(Handler, directory=DOCS)
-    http.server.ThreadingHTTPServer(("127.0.0.1", port), handler).serve_forever()
-
-
 if __name__ == "__main__":
     cmd = sys.argv[1] if len(sys.argv) > 1 else ""
-    if cmd == "build":
-        build()
-    elif cmd == "check":
+    if cmd == "check":
         check()
-    elif cmd == "serve" and len(sys.argv) == 3 and sys.argv[2].isdigit():
-        serve(int(sys.argv[2]))
+    elif cmd == "pick":
+        pick()
+    elif cmd == "text":
+        text()
     else:
-        print("usage: keymaps.py build|check|serve PORT", file=sys.stderr)
+        print("usage: keymaps.py pick|text|check", file=sys.stderr)
         sys.exit(2)

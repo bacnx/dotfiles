@@ -1,23 +1,39 @@
-# Every key binding this repo adds, in one place. `dothelp` renders it as the
-# cheatsheet page (docs/), so this file is the cheatsheet's only source.
+# Every key binding this repo adds, in one place. `dothelp` shows it
+# in the terminal, so this file is the cheatsheet's only source.
 #
 # Keep it in step with the configs: a commit that changes a binding in nvim,
 # tmux, zsh, sway, Hyprland or lazygit must change this file too. The pre-commit hook
 # (.githooks/pre-commit) refuses the commit otherwise, and `dothelp check`
 # lists nvim leader maps that are missing here.
 #
-# Layout: [[group]] is a page section, [[group.card]] a box inside it.
-#   id     anchor for the nav link          title  card heading
+# Layout: [[group]] is a section, [[group.card]] a part of it.
+#   id     unique name                      title  card heading
 #   sub    optional line under the heading  rows   the bindings
 #
-# A row: { keys, desc, mode?, note? }
+# A row: { keys, desc, mode?, note?, tags? }
 #   keys   caps separated by spaces, alternatives by " | ". A first cap "L" is
-#          the leader (Space); later ones are the L key. C- Ctrl, A- Alt, S- Shift. Shell and :commands are shown as
-#          code when they start with ":" or name a command.
+#          the leader (Space); later ones are the L key. C- Ctrl, A- Alt, S- Shift.
+#          Shell and :commands are written as typed.
 #   desc   what it does
 #   mode   space-separated modes where it is not normal mode only (n v x o i c,
 #          zsh: ins cmd)
-#   note   small print under the description
+#   note   muted line under the description
+#   tags   other words to find the row by in `dothelp`, separated by spaces
+#
+# Adding a row:
+#   1. Put it in the card of its program and topic. Add a [[group.card]] only for
+#      a new topic; outside Neovim, title it "App: topic" (or just "App").
+#   2. Write desc as the result, verb first: "Close buffer", not "bdelete".
+#   3. Add tags for words someone would search that keys, desc and note lack:
+#      synonyms (find, search, fuzzy; copy, yank, paste) and the kind of thing
+#      it acts on (file, folder, path). Skip them when desc already says it.
+#   4. Run `dothelp check`, then `dothelp`, and search it the way you would if
+#      you had forgotten the key. If it is not near the top, fix desc or tags.
+#
+# Example:
+#   { keys = "C-t", desc = "Insert a file or folder path at the cursor (fzf)",
+#     mode = "ins cmd", tags = "fuzzy search find paste" }
+# (on one line in the file: TOML does not allow line breaks inside { }).
 
 [[group]]
 title = "Neovim"
@@ -444,14 +460,14 @@ rows = [
   { keys = "lg", desc = "lazygit" },
   { keys = "ls | la", desc = "eza with icons, folders first" },
   { keys = "ll | lla", desc = "eza long list with git status" },
-  { keys = "z dir", desc = "Jump to a folder (zoxide)" },
-  { keys = "zi dir", desc = "Pick from visited folders, then jump there (zoxide)" },
-  { keys = "cd **", desc = "Then Tab: find a folder with fzf and insert its path", mode = "ins", note = "Searches below the current folder; cd ~/some/dir/** starts elsewhere" },
-  { keys = "C-t", desc = "Insert a file or folder path at the cursor (fzf)", mode = "ins cmd" },
-  { keys = "A-c", desc = "Pick a folder below the current one and cd into it (fzf)", mode = "ins cmd" },
+  { keys = "z dir", desc = "Jump to a folder (zoxide)", tags = "search find folder cd" },
+  { keys = "zi dir", desc = "Pick from visited folders, then jump there (zoxide)", tags = "fuzzy search find folder cd" },
+  { keys = "cd **", desc = "Then Tab: find a folder with fzf and insert its path", mode = "ins", note = "Searches below the current folder; cd ~/some/dir/** starts elsewhere", tags = "fuzzy search paste folder path" },
+  { keys = "C-t", desc = "Insert a file or folder path at the cursor (fzf)", mode = "ins cmd", tags = "fuzzy search find paste file folder path" },
+  { keys = "A-c", desc = "Pick a folder below the current one and cd into it (fzf)", mode = "ins cmd", tags = "fuzzy search find folder" },
   { keys = "cmd | clip", desc = "Copy any command output", note = "Over ssh it lands on your own machine too (OSC 52)" },
-  { keys = "dothelp", desc = "Open this cheatsheet" },
-  { keys = "dothelp stop", desc = "Stop the cheatsheet server" },
+  { keys = "dothelp", desc = "Search the key bindings", note = "Fuzzy, best match first; Enter prints the binding" },
+  { keys = "dothelp all", desc = "Read the whole cheatsheet in nvim", note = "/ searches, Space f / searches fuzzily, q quits" },
 ]
 
 [[group.card]]
