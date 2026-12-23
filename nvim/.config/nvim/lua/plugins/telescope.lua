@@ -1,3 +1,5 @@
+local git_icons = require('config.tokens').icons.git
+
 require('telescope').setup({
   defaults = {
     -- 'flex' picks horizontal when there is room, vertical when there is not,
@@ -31,6 +33,7 @@ require('telescope').setup({
   },
   pickers = {
     find_files = { hidden = true },
+    git_status = { git_icons = git_icons },
     live_grep = {
       additional_args = function()
         return { '--hidden' }
@@ -40,6 +43,7 @@ require('telescope').setup({
   extensions = {
     file_browser = {
       hijack_netrw = true,
+      git_icons = git_icons,
       hidden = true,
       -- Always side by side: flex's vertical layout leaves the browser only a
       -- handful of entries and preview lines.

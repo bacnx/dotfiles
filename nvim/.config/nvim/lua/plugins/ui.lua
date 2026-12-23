@@ -154,6 +154,11 @@ local winbar_diff = {
       return { added = s.added, modified = s.changed, removed = s.removed }
     end
   end,
+  symbols = {
+    added = t.icons.git.added .. " ",
+    modified = t.icons.git.changed .. " ",
+    removed = t.icons.git.deleted .. " ",
+  },
   diff_color = {
     added = { fg = t.git.added },
     modified = { fg = t.git.changed },

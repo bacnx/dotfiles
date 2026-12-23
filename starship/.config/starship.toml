@@ -18,6 +18,14 @@ style = "bold mauve"
 
 [git_status]
 style = "bold red"
+# The same Material boxes as nvim/lua/config/tokens.lua. The space keeps a wide
+# glyph from covering the next one.
+modified = "\U000f03ec "
+staged = "\U000f0416 "
+deleted = "\U000f0375 "
+renamed = "\U000f06c2 "
+untracked = "\U000f078b "
+conflicted = "\U000f0027 "
 
 [nix_shell]
 symbol = " "

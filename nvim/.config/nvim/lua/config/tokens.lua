@@ -16,9 +16,19 @@ return {
     section = p.blue,
     key = p.peach,
   },
-  -- LazyVim's icons, written as escapes: pasting the raw Nerd Font glyphs has
-  -- dropped them to plain spaces before.
+  -- diag has LazyVim's icons. All are written as escapes: pasting the raw Nerd
+  -- Font glyphs has dropped them to plain spaces before.
   icons = {
     diag = { error = "\u{f057}", warn = "\u{f071}", info = "\u{f05a}", hint = "\u{f0eb}" },
+    -- Material's filled boxes, shared with git/config (delta) and starship.toml.
+    -- The keys are the names telescope's git_icons uses.
+    git = {
+      added = "\u{f0416}",
+      changed = "\u{f03ec}",
+      deleted = "\u{f0375}",
+      renamed = "\u{f06c2}",
+      untracked = "\u{f078b}",
+      unmerged = "\u{f0027}",
+    },
   },
 }

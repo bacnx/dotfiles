@@ -27,15 +27,16 @@
 # Commit and file headers get a surface0 background instead; hunk headers keep
 # one mauve rule above, because finding the next hunk matters more than a clean
 # wrap. They leave out the path, which the file header already shows.
+# The file icons are the ones in nvim/lua/config/tokens.lua and starship.toml.
 [delta "lazygit"]
 	commit-decoration-style = none
 	commit-style = bold "#f9e2af" "#313244"
 	file-decoration-style = none
 	file-style = bold "#cba6f7" "#313244"
-	file-modified-label = "󰏫 "
-	file-added-label = "󰐕 "
-	file-removed-label = "󰍴 "
-	file-renamed-label = "󰁔 "
+	file-modified-label = "󰏬 "
+	file-added-label = "󰐖 "
+	file-removed-label = "󰍵 "
+	file-renamed-label = "󰛂 "
 	hunk-label = ""  # the bullet is for `navigate`, which needs a pager
 	hunk-header-decoration-style = "#cba6f7" ol
 	hunk-header-style = line-number syntax "#45475a"
