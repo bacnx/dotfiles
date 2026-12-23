@@ -22,6 +22,10 @@ searches as in any file, `Space f /` searches fuzzily, `q` quits. Piped,
 `dothelp` prints plain text, so `dothelp | grep tmux` works too. It needs
 `python3` (3.11+), `fzf` and the `bin` package stowed.
 
+In tmux, `prefix + ?` opens the same picker in a popup. There `Enter` also runs
+the binding if it fits the pane: Neovim keys in nvim, shell commands at an empty
+zsh prompt, tmux keys anywhere. Otherwise it shows the entry and why it did not run.
+
 The bindings live in [`keymaps.toml`](keymaps.toml), which is read on every
 `dothelp`. When you change a binding in a config, change that file in
 the same commit. The pre-commit hook refuses a commit that touches binding

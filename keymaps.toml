@@ -10,7 +10,7 @@
 #   id     unique name                      title  card heading
 #   sub    optional line under the heading  rows   the bindings
 #
-# A row: { keys, desc, mode?, note?, tags? }
+# A row: { keys, desc, mode?, note?, tags?, enter? }
 #   keys   caps separated by spaces, alternatives by " | ". A first cap "L" is
 #          the leader (Space); later ones are the L key. C- Ctrl, A- Alt, S- Shift.
 #          Shell and :commands are written as typed.
@@ -19,6 +19,9 @@
 #          zsh: ins cmd)
 #   note   muted line under the description
 #   tags   other words to find the row by in `dothelp`, separated by spaces
+#   enter  shell rows and :commands: what the tmux popup (prefix + ?) types, when
+#          it is not just the keys and Enter. "\r" at the end is Enter, "\t" Tab;
+#          leave "\r" out if the user has to finish or check it. "" never runs.
 #
 # Adding a row:
 #   1. Put it in the card of its program and topic. Add a [[group.card]] only for
@@ -27,7 +30,9 @@
 #   3. Add tags for words someone would search that keys, desc and note lack:
 #      synonyms (find, search, fuzzy; copy, yank, paste) and the kind of thing
 #      it acts on (file, folder, path). Skip them when desc already says it.
-#   4. Run `dothelp check`, then `dothelp`, and search it the way you would if
+#   4. Add enter to a shell command or :command that needs an argument, or that
+#      changes files and should be checked first.
+#   5. Run `dothelp check`, then `dothelp`, and search it the way you would if
 #      you had forgotten the key. If it is not near the top, fix desc or tags.
 #
 # Example:
@@ -279,7 +284,7 @@ id = "commands"
 title = "Commands"
 rows = [
   { keys = ":Mason", desc = "Install LSP servers and formatters" },
-  { keys = ":TSInstall", desc = "Install a treesitter parser" },
+  { keys = ":TSInstall", desc = "Install a treesitter parser", enter = ":TSInstall " },
   { keys = ":CodeDiff install!", desc = "Reinstall the diff library" },
   { keys = ":lua vim.pack.update()", desc = "Update plugins", note = "Versions are pinned in nvim-pack-lock.json" },
 ]
@@ -301,6 +306,7 @@ rows = [
   { keys = "C-s l", desc = "Last window" },
   { keys = "C-s Space", desc = "Session picker" },
   { keys = "C-s w", desc = "Session picker with windows" },
+  { keys = "C-s ?", desc = "Search the key bindings in a popup", note = "Enter runs the binding if it fits the pane, else shows it", tags = "help cheatsheet dothelp keymaps" },
   { keys = "C-s r", desc = "Reload the config", note = "Reads ~/.config/tmux/tmux.conf" },
   { keys = "C-s I", desc = "Install plugins (TPM)" },
   { keys = "C-o", desc = "Toggle copy mode", note = "No prefix; only at a shell prompt, a running program gets the key" },
@@ -461,12 +467,12 @@ rows = [
   { keys = "lg", desc = "lazygit" },
   { keys = "ls | la", desc = "eza with icons, folders first" },
   { keys = "ll | lla", desc = "eza long list with git status" },
-  { keys = "z dir", desc = "Jump to a folder (zoxide)", tags = "search find folder cd" },
-  { keys = "zi dir", desc = "Pick from visited folders, then jump there (zoxide)", tags = "fuzzy search find folder cd" },
-  { keys = "cd **", desc = "Then Tab: find a folder with fzf and insert its path", mode = "ins", note = "Searches below the current folder; cd ~/some/dir/** starts elsewhere", tags = "fuzzy search paste folder path" },
+  { keys = "z dir", desc = "Jump to a folder (zoxide)", tags = "search find folder cd", enter = "z " },
+  { keys = "zi dir", desc = "Pick from visited folders, then jump there (zoxide)", tags = "fuzzy search find folder cd", enter = "zi\r" },
+  { keys = "cd **", desc = "Then Tab: find a folder with fzf and insert its path", note = "Searches below the current folder; cd ~/some/dir/** starts elsewhere", tags = "fuzzy search paste folder path", enter = "cd **\t" },
   { keys = "C-t", desc = "Insert a file or folder path at the cursor (fzf)", mode = "ins cmd", tags = "fuzzy search find paste file folder path" },
   { keys = "A-c", desc = "Pick a folder below the current one and cd into it (fzf)", mode = "ins cmd", tags = "fuzzy search find folder" },
-  { keys = "cmd | clip", desc = "Copy any command output", note = "Over ssh it lands on your own machine too (OSC 52)" },
+  { keys = "cmd | clip", desc = "Copy any command output", note = "Over ssh it lands on your own machine too (OSC 52)", enter = "" },
   { keys = "dothelp", desc = "Search the key bindings", note = "Fuzzy, best match first; Enter prints the binding" },
   { keys = "dothelp all", desc = "Read the whole cheatsheet in nvim", note = "/ searches, Space f / searches fuzzily, q quits" },
 ]
@@ -476,10 +482,10 @@ id = "stow"
 title = "Stow"
 sub = "Run inside ~/.dotfiles."
 rows = [
-  { keys = "stow nvim", desc = "Link a package into $HOME" },
-  { keys = "stow -n -v nvim", desc = "Dry run" },
-  { keys = "stow -R nvim", desc = "Link again after adding or removing files" },
-  { keys = "stow -D nvim", desc = "Remove the links" },
+  { keys = "stow nvim", desc = "Link a package into $HOME", enter = "stow nvim" },
+  { keys = "stow -n -v nvim", desc = "Dry run", enter = "stow -n -v nvim" },
+  { keys = "stow -R nvim", desc = "Link again after adding or removing files", enter = "stow -R nvim" },
+  { keys = "stow -D nvim", desc = "Remove the links", enter = "stow -D nvim" },
 ]
 
 [[group.card]]

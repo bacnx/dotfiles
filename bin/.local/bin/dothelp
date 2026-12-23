@@ -5,6 +5,8 @@
 #                   Piped, it prints the whole list as plain text.
 #   dothelp all     read the whole list in a read-only nvim: / searches,
 #                   Space f / searches fuzzily, q quits
+#   dothelp popup   the picker for tmux's prefix + ?, which runs the chosen
+#                   binding if it fits the pane (see docs/run.py)
 #   dothelp check   check keymaps.toml against the configs (see docs/keymaps.py)
 
 # ~/.local/bin/dothelp is a Stow symlink into the repo, so resolve it to find
@@ -22,6 +24,9 @@ fi
 case "${1:-}" in
     check)
         exec python3 "$docs/keymaps.py" check
+        ;;
+    popup | press)
+        exec python3 "$docs/run.py" "$@"
         ;;
     "" | all) ;;
     *)

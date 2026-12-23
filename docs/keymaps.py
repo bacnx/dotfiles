@@ -19,7 +19,7 @@ DOCS = os.path.dirname(os.path.abspath(__file__))
 REPO = os.path.dirname(DOCS)
 SOURCE = os.path.join(REPO, "keymaps.toml")
 
-ROW_KEYS = {"keys", "desc", "mode", "note", "tags"}
+ROW_KEYS = {"keys", "desc", "mode", "note", "tags", "enter"}
 
 
 def fail(msg):
@@ -61,8 +61,8 @@ def load():
                     fail(f"{where}, row {i}: unknown field {', '.join(sorted(extra))}")
                 if not all(isinstance(r.get(k), str) for k in ("keys", "desc")):
                     fail(f"{where}, row {i}: needs keys and desc")
-                if not all(isinstance(r.get(k, ""), str) for k in ("mode", "note", "tags")):
-                    fail(f"{where}, row {i}: mode, note and tags are strings")
+                if not all(isinstance(r.get(k, ""), str) for k in ("mode", "note", "tags", "enter")):
+                    fail(f"{where}, row {i}: mode, note, tags and enter are strings")
     return groups
 
 
@@ -155,7 +155,8 @@ def details(e):
     return "\n".join([place] + [f"  {paint('muted', k.ljust(8))} {v}" for k, v in fields])
 
 
-def pick():
+def choose():
+    """The entry picked in fzf, or None."""
     rows = list(entries())
     head = ("APP", "TOPIC", "KEYS", "MODE", "ACTION")
     cells = [(e["app"], e["topic"], re.sub(r"(^|\| )L (?=\S)", r"\1Space ", e["keys"]),
@@ -184,9 +185,16 @@ def pick():
         input="\n".join(lines), stdout=subprocess.PIPE, text=True,
     )
     if res.returncode == 0:
-        print(details(rows[int(res.stdout.split("\t", 1)[0])]))
-    elif res.returncode not in (1, 130):  # 1 no match, 130 Esc
+        return rows[int(res.stdout.split("\t", 1)[0])]
+    if res.returncode not in (1, 130):  # 1 no match, 130 Esc
         sys.exit(res.returncode)
+    return None
+
+
+def pick():
+    e = choose()
+    if e:
+        print(details(e))
 
 
 def normalize(lhs):
