@@ -299,6 +299,48 @@ _title_preexec() { print -rn -- $'\e]2;'"${(V)1[1,60]}"$'\a' }
 add-zsh-hook precmd  _title_precmd
 add-zsh-hook preexec _title_preexec
 
+# Bell when a command that ran BELL_AFTER seconds or longer ends, so a build or
+# test left in another tmux window turns its tab yellow (window-status-bell-style
+# in tmux.conf). Set BELL_AFTER=0 to turn it off. Programs you sit in front of are
+# skipped, or every quit would ring; add your own to BELL_SKIP in ~/.zshrc.local.
+# So is a command stopped with Ctrl-C (status 130): you were there to press it.
+BELL_AFTER=30
+BELL_SKIP=(nvim vim vi nano lazygit claude tmux ssh fzf less man top htop btop watch fg)
+# git subcommands that open a pager or an editor; clone, push and the rest ring.
+BELL_SKIP_GIT=(log diff show blame commit rebase add)
+_bell_preexec() {
+    # $3 is the command with aliases expanded, so `v` is seen as nvim.
+    local word at_start=1
+    local -a words=(${(z)3})
+    local -i i
+    _bell_start=$SECONDS
+    # Check the first word of every part of a pipeline or list, past VAR=value
+    # and sudo-like prefixes.
+    for (( i = 1; i <= $#words; i++ )); do
+        word=${words[i]}
+        case $word in
+            '|'|'|&'|'||'|'&&'|';') at_start=1; continue ;;
+        esac
+        (( at_start )) || continue
+        [[ $word == [A-Za-z_]*=* || $word == (sudo|env|command|exec|time) ]] && continue
+        at_start=0
+        if (( $BELL_SKIP[(Ie)${word:t}] )) ||
+            { [[ $word == git ]] && (( $BELL_SKIP_GIT[(Ie)${words[i+1]}] )) }; then
+            _bell_start=
+            return
+        fi
+    done
+}
+_bell_precmd() {
+    local code=$?
+    # Empty when Enter was pressed on an empty line: no command ran.
+    [[ -n $_bell_start ]] && (( BELL_AFTER > 0 && code != 130 &&
+        SECONDS - _bell_start >= BELL_AFTER )) && print -n '\a'
+    _bell_start=
+}
+add-zsh-hook precmd  _bell_precmd
+add-zsh-hook preexec _bell_preexec
+
 # ─────────────────────────────────────────────────────────────
 # Plugins — distro paths differ, so probe both.
 # zsh-syntax-highlighting must be sourced last.
