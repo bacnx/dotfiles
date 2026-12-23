@@ -197,8 +197,8 @@ before plugins are installed.
 ```sh
 git clone https://github.com/tmux-plugins/tpm ~/.config/tmux/plugins/tpm
 ```
-Then start tmux and press `prefix + I` to install
-[tmux-claude-hatch](https://github.com/craftzdog/tmux-claude-hatch).
+No plugins are used at the moment. After adding a `@plugin` line, press `prefix + I` in
+tmux to install it.
 
 - Sessions are not saved or restored: a tmux server restart starts clean.
 - Sessions are auto-named after the current directory, but only when tmux named them
