@@ -21,3 +21,15 @@
 
 [merge]
 	conflictStyle = zdiff3
+
+# Used only by lazygit's delta command. delta makes a header's box or rule as
+# long as its text, so in a panel narrower than the header it wraps and breaks.
+# A surface0 background marks the headers instead.
+[delta "lazygit"]
+	commit-decoration-style = none
+	commit-style = bold "#f9e2af" "#313244"
+	hunk-label = ""  # the bullet is for `navigate`, which needs a pager
+	hunk-header-decoration-style = none
+	hunk-header-style = file line-number syntax "#313244"
+	hunk-header-file-style = bold "#cdd6f4" "#313244"
+	hunk-header-line-number-style = bold "#a6adc8" "#313244"

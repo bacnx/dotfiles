@@ -50,5 +50,7 @@ customCommands:
     output: terminal
 git:
   diffRenderers:
+    # The lazygit feature (git/.config/git/config) restyles commit and hunk
+    # headers so they survive wrapping in a narrow panel.
     - colorArg: always
-      command: delta --dark --paging=never --line-numbers --hyperlinks --hyperlinks-file-link-format="lazygit-edit://{path}:{line}"
+      command: delta --features="catppuccin-mocha lazygit" --dark --paging=never --line-numbers --hyperlinks --hyperlinks-file-link-format="lazygit-edit://{path}:{line}"
