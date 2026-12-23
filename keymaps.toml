@@ -305,7 +305,7 @@ rows = [
   { keys = "C-s c", desc = "New window, same folder" },
   { keys = "C-s l", desc = "Last window" },
   { keys = "C-s Space", desc = "Session picker" },
-  { keys = "C-s w", desc = "Session picker with windows" },
+  { keys = "C-s w", desc = "Session picker with windows", note = "Shows each window's process, Claude status, full path and title", tags = "tree chooser choose-tree list switch pane folder command nvim" },
   { keys = "C-s ?", desc = "Search the key bindings in a popup", note = "Enter runs the binding if it fits the pane, else shows it", tags = "help cheatsheet dothelp keymaps" },
   { keys = "C-s r", desc = "Reload the config", note = "Reads ~/.config/tmux/tmux.conf" },
   { keys = "C-s I", desc = "Install plugins (TPM)" },
