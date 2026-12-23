@@ -8,8 +8,17 @@
 #   claude-state watch <pane>  sync, then keep syncing while <pane> shows the tree
 #
 # The status comes from `claude agents --json` -- the same source the
-# tmux-claude-hatch picker reads -- so the two screens cannot disagree, and a
-# Claude that crashed simply drops out on the next sync. No Claude Code hooks.
+# tmux-claude-hatch picker reads -- and a Claude that crashed simply drops out
+# on the next sync. No Claude Code hooks. The states:
+#
+#   waiting  asks you something
+#   done     finished a turn, and its pane has not been on screen since
+#   working  busy
+#   idle     finished, and you have seen it (or it has had no turn yet)
+#
+# Claude itself reports done and idle both as "idle". They are told apart by the
+# pane's previous state: going idle off screen makes it done, and it stays done
+# until a sync finds the pane on an attached client's screen.
 #
 # Two option names, one per level, because a tree line only sees its own
 # level plus the *active* pane below it: a Claude waiting in a background pane
@@ -47,7 +56,7 @@ sync() {
       ps -Ao pid=,tty= 2>/dev/null | awk '{ print "P\t" $1 "\t" $2 }'
       # "-" stands in for an unset option: bash's read would otherwise merge the
       # empty fields, and awk's would shift on a trailing one.
-      tmux list-panes -a -F $'T\t#{pane_tty}\t#{pane_id}\t#{window_id}\t#{session_id}\t#{session_name}\t#{?@claude_origin,#{@claude_origin},-}\t#{?@claude_pane_state,#{@claude_pane_state},-}\t#{?@claude_win_state,#{@claude_win_state},-}' 2>/dev/null
+      tmux list-panes -a -F $'T\t#{pane_tty}\t#{pane_id}\t#{window_id}\t#{session_id}\t#{session_name}\t#{?@claude_origin,#{@claude_origin},-}\t#{?@claude_pane_state,#{@claude_pane_state},-}\t#{?@claude_win_state,#{@claude_win_state},-}\t#{?#{&&:#{&&:#{window_active},#{session_attached}},#{||:#{pane_active},#{!=:#{window_zoomed_flag},1}}},1,0}' 2>/dev/null
       [ -n "$rows" ] && printf '%s\n' "$rows" | sed $'s/^/A\t/'
     } | awk -F'\t' -v prefix="${prefix:-claude-}" '
       function bump(arr, key, state) {
@@ -60,8 +69,8 @@ sync() {
         else             printf "set-option\t-%s\t-t\t%s\t%s\t%s\n", flags, target, option, want
       }
       BEGIN {
-        # What needs you outranks what is busy, which outranks what is done.
-        rank["waiting"] = 3; rank["working"] = 2; rank["idle"] = 1
+        # What needs you outranks what is busy, which outranks what is settled.
+        rank["waiting"] = 4; rank["done"] = 3; rank["working"] = 2; rank["idle"] = 1
         name["waiting"] = "waiting"; name["busy"] = "working"; name["idle"] = "idle"
       }
       $1 == "P" { tty_of[$2] = $3; next }
@@ -71,12 +80,14 @@ sync() {
         win_of[$3] = $4; sess_of[$4] = $5
         hatch[$5] = (index($6, prefix) == 1); origin[$5] = $7
         have_p[$3] = $8; have_w[$4] = $9
+        if ($10) viewed[$3] = 1
         next
       }
       $1 == "A" {
         state = name[$3]; tty = tty_of[$2]
         if (state == "" || !(tty in pane_at)) next   # unknown status, or not in tmux
         p = pane_at[tty]; w = win_of[p]; s = sess_of[w]
+        if (state == "idle" && !viewed[p] && have_p[p] ~ /^(waiting|working|done)$/) state = "done"
         bump(want_p, p, state); bump(want_w, w, state)
         o = origin[s]
         if (hatch[s] && (o in sess_of) && !hatch[sess_of[o]]) bump(want_w, o, state)
@@ -97,17 +108,17 @@ case "${1:-}" in
 status)
   # For the status bar's #(...), which tmux runs every status-interval: sync,
   # then one dot and count per state across every session, most urgent first,
-  # in the tree badges' colours. States nobody is in are left out, and with no
-  # Claude running it prints nothing.
+  # in the tree badges' colours; idle is muted, with a hollow dot. States nobody
+  # is in are left out, and with no Claude running it prints nothing.
   sync
   tmux list-panes -a -F '#{@claude_pane_state}' 2>/dev/null | awk '
     { n[$0]++ }
     END {
-      split("waiting working idle", order, " ")
-      colour["waiting"] = "#f9e2af"; colour["working"] = "#f38ba8"; colour["idle"] = "#a6e3a1"
-      for (i = 1; i <= 3; i++) {
+      split("waiting done working idle", order, " ")
+      colour["waiting"] = "#f9e2af"; colour["done"] = "#a6e3a1"; colour["working"] = "#cba6f7"; colour["idle"] = "#6c7086"
+      for (i = 1; i <= 4; i++) {
         s = order[i]
-        if (n[s]) out = out (out == "" ? "" : " ") "#[fg=" colour[s] "]●" n[s]
+        if (n[s]) out = out (out == "" ? "" : " ") "#[fg=" colour[s] "]" (s == "idle" ? "○" : "●") n[s]
       }
       if (out != "") printf "%s", out
     }'
