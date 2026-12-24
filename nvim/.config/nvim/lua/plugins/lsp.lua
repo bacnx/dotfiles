@@ -60,7 +60,7 @@ if not vim.uv.fs_stat(vim.fs.joinpath(styled_dir, "node_modules", styled_plugin)
 end
 
 require("mason-lspconfig").setup({
-  ensure_installed = { "lua_ls", "ts_ls", "gopls", "eslint" },
+  ensure_installed = { "lua_ls", "ts_ls", "gopls", "eslint", "rust_analyzer" },
   automatic_enable = true,
 })
 

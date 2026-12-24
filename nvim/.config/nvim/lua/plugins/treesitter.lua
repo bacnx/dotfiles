@@ -22,7 +22,7 @@ vim.api.nvim_create_autocmd('PackChanged', {
 -- styled is the CSS inside styled-components templates (styled.div`...`), injected
 -- into the js/ts parsers; its queries inherit css, so it needs that one as well.
 require('nvim-treesitter').install({
-  'go', 'lua', 'javascript', 'typescript', 'tsx', 'css', 'styled', 'sql', 'yaml', 'json', 'html', 'c_sharp',
+  'go', 'rust', 'lua', 'javascript', 'typescript', 'tsx', 'css', 'styled', 'sql', 'yaml', 'json', 'html', 'c_sharp',
 })
 
 -- ASP.NET files Neovim gives no filetype. An .ashx handler is C# after its

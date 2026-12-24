@@ -36,6 +36,15 @@ local named = set({
   "constructor_declaration",
   "property_declaration",
   "local_function_statement",
+  -- rust
+  "function_item",
+  "function_signature_item",
+  "struct_item",
+  "enum_item",
+  "union_item",
+  "trait_item",
+  "type_item",
+  "macro_definition",
 })
 
 -- Values with no name of their own; they take the name they are assigned to.
@@ -43,6 +52,7 @@ local anonymous = set({
   "arrow_function", -- js, ts
   "function_expression", -- js, ts
   "func_literal", -- go
+  "closure_expression", -- rust
   "function_definition", -- lua
   "table_constructor", -- lua
   "object", -- js, ts
@@ -55,6 +65,7 @@ local holders = {
   field_definition = "property", -- js: class field
   pair = "key", -- js, ts: { f: () => {} }
   field = "name", -- lua: { f = function() end }
+  let_declaration = "pattern", -- rust: let f = || {}
 }
 -- go and lua wrap the value in an expression_list, and the name comes first.
 local list_holders = set({ "assignment_statement", "short_var_declaration", "var_spec" })
@@ -76,6 +87,11 @@ local function name_node(node, lang)
   end
   if named[type] then
     return field(node, "name")
+  end
+  -- rust: an impl block is named after its type, Foo<T> without the <T>.
+  if type == "impl_item" then
+    local target = field(node, "type")
+    return target and target:type() == "generic_type" and field(target, "type") or target
   end
   local parent = anonymous[type] and node:parent()
   if not parent then
