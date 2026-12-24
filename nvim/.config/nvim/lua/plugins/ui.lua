@@ -166,6 +166,16 @@ local winbar_diff = {
   },
 }
 
+-- Class, function or config key around the cursor. The path matters more, so in a narrow
+-- split this keeps to 40% of the width.
+local winbar_scope = {
+  function()
+    local label = require("config.scope").label(math.floor(vim.api.nvim_win_get_width(0) * 0.4))
+    return (label:gsub("%%", "%%%%"))
+  end,
+  cond = not_in_codediff,
+}
+
 -- Text colour that follows the vim mode, using catppuccin's own lualine
 -- mapping (normal blue, insert green, visual mauve, ...) but as fg only, so
 -- the bar keeps its muted background.
@@ -270,8 +280,10 @@ require("lualine").setup({
       winbar_git_label,
       winbar_diff,
     },
+    lualine_x = { winbar_scope },
   },
   inactive_winbar = {
     lualine_c = { winbar_dir, winbar_name(), winbar_diff_name(), winbar_revision, winbar_git_label, winbar_diff },
+    lualine_x = { winbar_scope },
   },
 })
