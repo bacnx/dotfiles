@@ -7,7 +7,7 @@
 #   Opus 5.5 │ ctx 11% 112k/1M │ session █░░░░░░░░░ 13% ↻18:00 │ week 51% ↻Wed 02:20
 
 jq -r '
-  def color(p): if p >= 80 then "\u001b[31m" elif p >= 50 then "\u001b[33m" else "\u001b[32m" end;
+  def color(p): if p >= 90 then "\u001b[31m" elif p >= 70 then "\u001b[33m" else "\u001b[32m" end;
   # Full-height blocks, 10 cells of 10% each.
   def meter(p): ([range(0; 10)] | map(if . < ((p + 5) / 10 | floor) then "█" else "░" end) | join(""));
   def limit(name; l; fmt; bar):
