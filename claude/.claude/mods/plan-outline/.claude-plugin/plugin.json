@@ -1,0 +1,1 @@
+{ "name": "plan-outline", "version": "0.1.0", "description": "Shows Claude's current plan as a foldable outline in a pane", "types": "./types/index.d.ts" }

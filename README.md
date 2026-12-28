@@ -88,6 +88,8 @@ Notes on what the packages link:
   It also links `~/.claude/mods/`, Claude Code mods that `.zshrc` loads into
   every session through `CLAUDE_CODE_PLUGIN_DIRS`. `diff-transparent` draws the
   `/diff` panel on the terminal's own background instead of a painted one.
+  `plan-outline` adds `/plan-outline`, a pane that shows Claude's current plan
+  (from plan mode or a plan draft) as a foldable outline.
   It also links `~/.claude/skills/english-coach/`, the skill that
   `~/.claude/CLAUDE.md` turns on for every chat reply (English sentences with
   Vietnamese translations, and corrections of the user's English).
