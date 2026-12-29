@@ -92,7 +92,7 @@ Notes on what the packages link:
   (from plan mode or a plan draft) as a foldable outline.
   It also links `~/.claude/skills/english-coach/`, the skill that
   `~/.claude/CLAUDE.md` turns on for every chat reply (English sentences with
-  Vietnamese translations, and corrections of the user's English).
+  Vietnamese translations, and one small English lesson per prompt).
 - `sway` sets a different wallpaper each day: `scripts/wallpaper` picks one
   image per user and date from `~/Pictures/wallpapers` (at login and after
   midnight, via `wallpaper.service`/`.timer`). The images are not in this

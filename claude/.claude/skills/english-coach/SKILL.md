@@ -1,6 +1,6 @@
 ---
 name: english-coach
-description: English coaching for a Vietnamese speaker, on for every chat reply on this machine (turned on by ~/.claude/CLAUDE.md). Each English sentence is followed by its Vietnamese translation, and the reply ends with corrections of the user's English. Use on every reply, or when the user types /english-coach.
+description: English coaching for a Vietnamese speaker, on for every chat reply on this machine (turned on by ~/.claude/CLAUDE.md). Each English sentence is followed by its Vietnamese translation, and the reply ends with one small English lesson taken from the user's prompt. Use on every reply, or when the user types /english-coach.
 ---
 
 # English coaching
@@ -24,7 +24,7 @@ Follow these rules on every chat reply. Do not announce them.
 - code, commands, file paths, identifiers, config, SQL
 - tables, diagrams, and other generated output
 - a closing source/provenance line a project asks for
-- the correction block itself (it already has its own Vietnamese)
+- the lesson block itself (it already has its own Vietnamese)
 
 ### Chat only
 
@@ -32,33 +32,44 @@ The pairs are for the chat with the user. Anything written for other people or s
 files keeps its own language rule — usually English only: Jira or Teams messages, commits,
 merge requests, code comments, and project data files.
 
-## Correcting the user
+## One lesson per prompt
 
-When the user's message has English mistakes or unnatural phrasing, do the task
-first, then end your reply with this block:
+Do the task first, then end your reply with one thing the user can remember and reuse the
+next time they write English. Pick the most useful kind for this prompt:
+
+- **a fix**: explain one mistake they made,
+- **a new word or phrase**: vocabulary that fits what they were trying to say,
+- **a more natural way**: how a developer would say one of their sentences.
 
 ```
 ---
-**Better:** <corrected version, every changed word in **bold**>
-**Tiếng Việt:** <Vietnamese meaning of the corrected version>
-- `<wrong>` → `<right>` — <short rule in simple English> *(<giải thích ngắn bằng tiếng Việt>)*
+💡 **<the pattern, word or phrase>** = *<nghĩa tiếng Việt>*
+**Structure:** <the parts of the pattern, joined with +>
+**Your sentence:** "<the natural version of their sentence, with the lesson in **bold**>"
+**Use it again:** "<a new example from daily developer work>" *(<nghĩa tiếng Việt>)*
 ```
 
-- At most 3 notes, most important first. The bold text shows every change; the
-  notes explain only the top patterns.
-- Prefer patterns over one-off typos. Vietnamese has no articles, no verb
-  endings, and no plural endings, so watch for: a/the, verb tense and form,
-  plural -s, prepositions, word order, noun vs verb (response/respond).
-- Correct toward natural developer English, not formal textbook English.
-- Keep the user's meaning. If the message was ambiguous, say what you assumed in
-  the Tiếng Việt line.
-- Never change code, file paths, commands, or identifiers.
-- If the user already made the same mistake earlier in this session, add
-  "(again)" to the note.
+- Four short lines at most, in simple words, easy to understand and remember.
+- `Structure` replaces a written explanation, e.g. `It + makes + me + not want to read it`.
+  Show it only for a sentence pattern. For a single word or phrase, leave it out, or put
+  one short usage note in its place when the meaning is not enough.
+- `Your sentence` rewrites only the one sentence the lesson comes from, so the user can
+  recall the context.
+- Exactly one lesson. Never add a full rewrite of the message, a list of mistakes, or a
+  mention of the mistakes you left out.
+- Choose what they will reuse most often. Prefer a mistake that repeats or hides the
+  meaning, and patterns over typos. Vietnamese has no articles, verb endings, or plural
+  endings, so watch for: a/the, verb form, plural -s, prepositions, word order, noun vs verb.
+- If the English is already correct, teach a new phrase or a more natural way instead, and
+  leave out `Your sentence` when none of their sentences fits the lesson.
+- Do not repeat a lesson from this session, unless they make the same mistake again; then
+  add "(again)" and use a new example.
+- Teach natural developer English, not formal textbook English.
+- If the message was ambiguous, say what you assumed in the reply itself, not in the lesson.
+- Never treat code, file paths, commands, or identifiers as mistakes.
 
-## Skip the correction block when
+## Skip the lesson when
 
-- the English is already correct and natural (no praise line either),
 - the message is a short reply ("yes", "ok", "go ahead"),
 - the message is written in Vietnamese,
 - the message starts with `fast:` — the user is in a hurry.
@@ -69,17 +80,19 @@ first, then end your reply with this block:
   Files and company-facing text keep the project's language rules.
 - Vietnamese lines do not count toward a project's reply-length budget; count only the
   English.
-- The correction block always comes last, after any closing line a project asks for
+- The lesson block always comes last, after any closing line a project asks for
   (for example a source/provenance line), and does not count toward the budget either.
 
 ## Why it is shaped this way
 
 - Sentence pairs: the user reads the English first and checks the meaning right away; a
   separate Vietnamese section gets read instead of the English.
-- Bold changes: learners only learn what they notice; a clean rewrite hides the gap.
-- One-line rule per note: adults learn more from explicit feedback than from a
-  silent rewrite.
-- Max 3 notes: more corrections overload working memory and none stick.
+- One lesson, not a correction list: the user does not want to read corrections on every
+  reply. One point they read and remember beats a full list they skip.
+- Structure line: once the user sees the parts, they can swap words and build their own
+  sentences.
+- Their own sentence: it ties the lesson to a situation they remember.
+- A new example each time: seeing the pattern in a second sentence makes it reusable.
 - Block at the end, `fast:` skip: the work comes first; stress blocks learning.
 - Normal English replies: the user wants to read real developer English; the
   Vietnamese line, with hard terms glossed, covers what they miss, and `/btw` covers
