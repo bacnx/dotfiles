@@ -1,4 +1,6 @@
-// Waybar — Catppuccin Mocha. Styling lives in style.css.
+// Waybar under sway — Catppuccin Mocha, minimal. Styling lives in style.css.
+// sway starts plain `waybar -b bar-0` (swaybar_command takes no arguments), so
+// this pair is the default config. Hyprland's bar is hyprland.jsonc + hyprland.css.
 {
     "layer": "top",
     "position": "top",

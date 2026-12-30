@@ -1,0 +1,164 @@
+/* Waybar under Hyprland — Catppuccin Mocha, one full-width frosted bar.
+   The bar is semi-transparent and Hyprland blurs what is behind it
+   (hyprland.lua). Loaded with hyprland.jsonc; style.css is the sway bar,
+   kept apart so each can change without the other. */
+@define-color base     #1e1e2e;
+@define-color mantle   #181825;
+@define-color crust    #11111b;
+@define-color surface0 #313244;
+@define-color surface1 #45475a;
+@define-color overlay0 #6c7086;
+@define-color text     #cdd6f4;
+@define-color subtext0 #a6adc8;
+@define-color mauve    #cba6f7;
+@define-color red      #f38ba8;
+@define-color peach    #fab387;
+@define-color yellow   #f9e2af;
+@define-color green    #a6e3a1;
+@define-color teal     #94e2d5;
+@define-color sky      #89dceb;
+@define-color blue     #89b4fa;
+@define-color lavender #b4befe;
+@define-color pink     #f5c2e7;
+
+* {
+    font-family: "JetBrainsMono Nerd Font";
+    font-size: 13px;
+    min-height: 0;
+    border: none;
+    border-radius: 0;
+}
+
+/* The bar: one glass strip across the whole top edge. */
+window#waybar {
+    background: alpha(@base, 0.45);
+    color: @text;
+}
+
+tooltip {
+    background: alpha(@mantle, 0.92);
+    border: 1px solid alpha(@text, 0.08);
+    border-radius: 10px;
+}
+tooltip label { color: @text; padding: 2px 4px; }
+
+/* Room at both ends of the bar. */
+.modules-left  { padding-left: 6px; }
+.modules-right { padding-right: 6px; }
+
+/* Modules: no box and no background, just even padding and colour.
+   One indicator runs through the bar: a short line under an item. The
+   active workspace carries a mauve one; hovering anything clickable grows
+   one from the centre in that item's own colour. The line is a one-colour
+   background-image, so GTK can animate its width. */
+#mode,
+#submap,
+#window,
+#clock,
+#cpu,
+#memory,
+#temperature,
+#custom-brightness,
+#pulseaudio,
+#custom-network,
+#custom-vpn,
+#custom-tray-arrow,
+#custom-notifications,
+#custom-power {
+    background: transparent;
+    padding: 0 10px;
+    margin: 4px 0;
+}
+
+/* Clickable items: the line, hidden until hovered. */
+#clock,
+#custom-brightness,
+#pulseaudio,
+#custom-network,
+#custom-vpn,
+#custom-tray-arrow,
+#custom-notifications,
+#custom-power,
+#workspaces button {
+    background-image: linear-gradient(currentColor, currentColor);
+    background-repeat: no-repeat;
+    background-position: 50% 100%;
+    background-size: 0px 2px;
+    transition: background-size 0.25s cubic-bezier(0.25, 1, 0.5, 1),
+                color 0.2s cubic-bezier(0.25, 1, 0.5, 1);
+}
+/* Built-in modules mark the label itself as hovered (#clock:hover), but
+   custom modules only mark the box around it, so those match through the
+   parent (:hover > #custom-power); waybar 0.16. */
+#clock:hover,
+#pulseaudio:hover,
+:hover > #custom-brightness,
+:hover > #custom-network,
+:hover > #custom-vpn,
+:hover > #custom-tray-arrow,
+:hover > #custom-notifications,
+:hover > #custom-power,
+#workspaces button:hover {
+    background-size: 16px 2px;
+}
+
+/* Workspaces: subtext0 numbers, like the window title; the focused one
+   turns mauve and bold with its line drawn, an urgent one turns peach. */
+#workspaces { padding: 0; }
+#workspaces button {
+    color: @subtext0;
+    background-color: transparent;
+    border: none;
+    border-radius: 0;
+    box-shadow: none;
+    padding: 0 8px;
+    margin: 4px 1px;
+    min-width: 0;
+}
+#workspaces button:hover { color: @text; }
+#workspaces button.focused,
+#workspaces button.active {
+    color: @mauve;
+    font-weight: bold;
+    background-size: 16px 2px;
+}
+#workspaces button.urgent {
+    color: @peach;
+    background-size: 16px 2px;
+}
+
+#mode, #submap { color: @peach; font-weight: bold; }
+#window      { color: @subtext0; }
+#clock       { color: @lavender; font-weight: bold; }
+#cpu         { color: @blue; }
+#memory      { color: @green; }
+#temperature { color: @teal; }
+#custom-brightness { color: @yellow; }
+#pulseaudio  { color: @mauve; }
+#pulseaudio.muted { color: @subtext0; }
+#custom-network              { color: @sky; }
+#custom-network.linked       { color: @yellow; }
+#custom-network.disconnected { color: @red; }
+#custom-vpn                  { color: @green; }
+#custom-notifications       { color: @pink; }
+#custom-notifications.idle  { color: alpha(@pink, 0.6); }
+#custom-notifications.dnd   { color: @subtext0; }
+/* Tray drawer: a mauve arrow; the revealed icons sit in a soft surface capsule
+   (the one box on the bar: it shows the drawer is open). */
+#custom-tray-arrow { color: @mauve; padding: 0 8px; }
+#tray {
+    padding: 0 8px;
+    margin: 5px 4px;
+    border-radius: 8px;
+    background: alpha(@surface0, 0.6);
+}
+/* Power button: peach, the last thing on the bar. */
+#custom-power {
+    color: @peach;
+    margin: 4px 0 4px 4px;
+}
+#tray > .needs-attention { background: alpha(@peach, 0.6); border-radius: 6px; }
+
+#cpu.warning, #memory.warning        { color: @yellow; }
+#cpu.critical, #memory.critical,
+#temperature.critical                { color: @red; }

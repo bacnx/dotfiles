@@ -44,7 +44,7 @@ hl.env("GLFW_IM_MODULE", "ibus")
 -- ── Autostart ───────────────────────────────────────────────────────────────
 -- Hyprland starts hyprland-session.target and graphical-session.target itself.
 hl.on("hyprland.start", function()
-    hl.exec_cmd("waybar -c ~/.config/waybar/hyprland.jsonc")
+    hl.exec_cmd("waybar -c ~/.config/waybar/hyprland.jsonc -s ~/.config/waybar/hyprland.css")
     hl.exec_cmd("mako")
     hl.exec_cmd("hyprpaper")
     hl.exec_cmd("hypridle")

@@ -1,8 +1,9 @@
-/* Waybar — Catppuccin Mocha, one full-width frosted bar.
-   The bar is semi-transparent; on SwayFX and Hyprland the compositor blurs
-   what is behind it (swayfx.conf, hyprland.lua), on plain sway it is just
-   see-through. Selectors name both: sway's #mode / .focused, Hyprland's
-   #submap / .active. */
+/* Waybar under sway — Catppuccin Mocha, one full-width bar, minimal.
+   The sway bar: sway starts plain `waybar`, so it reads the default
+   config.jsonc and this file. Hyprland's bar is hyprland.jsonc + hyprland.css;
+   change this pair without touching that one.
+   The bar is solid base: not see-through, no blur behind it (swayfx.conf
+   gives the "waybar" layer no effects). */
 @define-color base     #1e1e2e;
 @define-color mantle   #181825;
 @define-color crust    #11111b;
@@ -30,9 +31,9 @@
     border-radius: 0;
 }
 
-/* The bar: one glass strip across the whole top edge. */
+/* The bar: one solid strip across the whole top edge. */
 window#waybar {
-    background: alpha(@base, 0.45);
+    background: @base;
     color: @text;
 }
 

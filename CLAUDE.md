@@ -26,6 +26,12 @@ GTK/Qt themes, or a new popup or tool — read `STYLE.md` and follow it.
 If a change needs something the guide does not cover, or has to break one of
 its rules, say so and update `STYLE.md` in the same change.
 
+Waybar has a separate bar per compositor: sway uses the default
+`waybar/config.jsonc` + `style.css`, Hyprland uses `hyprland.jsonc` +
+`hyprland.css`. When the user asks to change waybar, check the running
+session (`$XDG_CURRENT_DESKTOP`) and change only that compositor's pair;
+in sway, never touch the Hyprland files unless asked.
+
 ## Language
 
 Everything in this repo is written in English: code, comments, docs,

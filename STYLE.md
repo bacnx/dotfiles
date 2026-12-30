@@ -53,7 +53,7 @@ Catppuccin Mocha terminal theme as-is (`alacritty.toml`): programs pick those
 colours, so these roles don't apply inside the terminal.
 
 Where the colours come from, per tool: `hypr/mocha.lua` (hex without `#`, use
-with `rgba()`), `@define-color` at the top of `waybar/style.css` and of the CSS
+with `rgba()`), `@define-color` at the top of `waybar/style.css`, `waybar/hyprland.css` and of the CSS
 in `waybar/scripts/control.py`, `$vars` in `hyprlock.conf`, literal hex in
 fuzzel/mako/alacritty. Use the tool's own mechanism; add a missing name to the
 list rather than inlining a hex in a rule.
@@ -89,7 +89,7 @@ in `swayfx.conf`). Opacity rises with how much you read or type in a surface:
 
 | Surface                       | base alpha |
 |-------------------------------|-----------|
-| Bar                           | 0.45      |
+| Bar                           | 0.45 on Hyprland; 1 (solid) on sway, see The bar |
 | Terminal                      | 0.80      |
 | Bar panels (`control.py`), launcher (fuzzel), notification popups (mako) | 0.82 |
 | Tooltips (mantle)             | 0.92      |
@@ -129,6 +129,15 @@ Edges:
   on hover, and extra padding, so reset every box property, not only colour.
 
 ## The bar
+
+Each compositor has its own bar, and the two may differ. Hyprland's is
+`waybar/hyprland.jsonc` + `hyprland.css`. Sway's is the default
+`config.jsonc` + `style.css` (sway starts plain `waybar` and can't pass it a
+path) and is the more minimal one: a solid base strip, not see-through, with no blur
+or shadow (no `layer_effects "waybar"` block in `swayfx.conf`).
+A change asked for while in sway goes to the sway pair only; don't copy it
+into the Hyprland files unless asked. The rules below hold for both until the
+sway bar drops one; note it here when it does.
 
 The bar has **no backgrounds on its items**: each is just its colour on the
 glass. The only box is the tray capsule, which shows the drawer is open.
@@ -189,7 +198,8 @@ in one or two short lines (`Monitor over DDC/CI: 56%\nScroll to change`).
 - Comments say why, not what (`-- No borders: the focused window is marked by
   its shadow instead.`).
 - Hyprland and sway stay in step: the same tool, keys and look on both unless
-  a compositor can't do it; note the difference where it lives.
+  a compositor can't do it; note the difference where it lives. The bar is
+  the exception: each compositor has its own (see The bar).
 - Before adding a dependency, prefer what is already installed (GTK 3 +
   gtk-layer-shell + Python for custom panels, fuzzel for pick-from-a-list
   menus).

@@ -288,8 +288,9 @@ The same minimal Catppuccin Mocha desktop on [Hyprland](https://hypr.land/)
 no borders (the focused window casts a faint black shadow), strong blur
 behind the bar, launcher, notifications and alacritty, and short
 fade/pop-in animations. It reuses waybar
-(`waybar/hyprland.jsonc` includes `config.jsonc` and swaps in the Hyprland
-modules), fuzzel, mako and alacritty, and sway's `wallpaper`, `powermenu` and
+with its own config (`waybar/hyprland.jsonc` + `hyprland.css`; sway's bar is
+the default `config.jsonc` + `style.css`, kept separate and more minimal),
+fuzzel, mako and alacritty, and sway's `wallpaper`, `powermenu` and
 `screenshot` scripts, which check which compositor they run under. Pick
 **Hyprland** in the display manager's session menu.
 

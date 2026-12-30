@@ -1,10 +1,15 @@
-// Waybar under Hyprland: config.jsonc with the sway modules swapped for
-// Hyprland's. Started by hyprland.lua as `waybar -c ~/.config/waybar/hyprland.jsonc`.
-// Keys set here win over the included file.
+// Waybar under Hyprland — Catppuccin Mocha. Styling lives in hyprland.css.
+// Started by hyprland.lua as `waybar -c hyprland.jsonc -s hyprland.css`.
+// Kept apart from config.jsonc, which is the sway bar: change one without the other.
 {
-    "include": ["~/.config/waybar/config.jsonc"],
+    "layer": "top",
+    "position": "top",
+    "height": 34,
+    "spacing": 4,
 
-    "modules-left": ["hyprland/workspaces", "hyprland/submap", "hyprland/window"],
+    "modules-left":   ["hyprland/workspaces", "hyprland/submap", "hyprland/window"],
+    "modules-center": ["custom/network", "custom/vpn"],
+    "modules-right":  ["group/systray", "cpu", "memory", "temperature", "custom/brightness", "pulseaudio", "clock", "custom/notifications", "custom/power"],
 
     "hyprland/workspaces": {
         "disable-scroll": true,
@@ -22,5 +27,144 @@
         "max-length": 70,
         "separate-outputs": true,
         "tooltip": false
+    },
+
+    "clock": {
+        "format": "󰥔  {:%H:%M}",
+        "format-alt": "󰃭  {:%a %d %b %Y}",
+        "tooltip-format": "<tt><small>{calendar}</small></tt>",
+        "calendar": {
+            "mode": "month",
+            "weeks-pos": "",
+            "format": {
+                "months":   "<span color='#cba6f7'><b>{}</b></span>",
+                "weekdays": "<span color='#fab387'><b>{}</b></span>",
+                "days":     "<span color='#cdd6f4'>{}</span>",
+                "today":    "<span color='#f38ba8'><b><u>{}</u></b></span>"
+            }
+        }
+    },
+
+    "cpu": {
+        "interval": 3,
+        "format": "󰻠  {usage}%",
+        "states": { "warning": 70, "critical": 90 }
+    },
+
+    "memory": {
+        "interval": 5,
+        "format": "󰍛  {percentage}%",
+        "tooltip-format": "{used:0.1f} / {total:0.1f} GiB used",
+        "states": { "warning": 75, "critical": 90 }
+    },
+
+    // coretemp's hwmonN number can change between boots, so match by device path.
+    "temperature": {
+        "interval": 5,
+        "hwmon-path-abs": "/sys/devices/platform/coretemp.0/hwmon",
+        "input-filename": "temp1_input",
+        "critical-threshold": 80,
+        "format": "󰔏  {temperatureC}°C",
+        "format-critical": "󰸁  {temperatureC}°C"
+    },
+
+    // Screen brightness: the laptop backlight, else external monitors over
+    // DDC/CI (scripts/brightness.sh). Click for a panel with a slider and
+    // presets (scripts/control.py), scroll to change; the keys refresh it
+    // through signal 9, the interval catches the monitor's own buttons.
+    // Hidden when there is nothing to control.
+    "custom/brightness": {
+        "exec": "~/.config/waybar/scripts/brightness.sh get",
+        "return-type": "json",
+        "interval": 60,
+        "signal": 9,
+        "on-click": "~/.config/waybar/scripts/control.py brightness",
+        "on-scroll-up": "~/.config/waybar/scripts/brightness.sh up",
+        "on-scroll-down": "~/.config/waybar/scripts/brightness.sh down"
+    },
+
+    // Click for a panel (scripts/control.py): speaker and microphone volume,
+    // mute, output and input device, a button to pavucontrol. Right-click
+    // mutes, scroll changes the volume.
+    "pulseaudio": {
+        "scroll-step": 5,
+        "format": "{icon}  {volume}%",
+        "format-muted": "󰝟  muted",
+        "format-icons": { "headphone": "󰋋", "default": ["󰕿", "󰖀", "󰕾"] },
+        "on-click": "~/.config/waybar/scripts/control.py audio",
+        "on-click-right": "wpctl set-mute @DEFAULT_AUDIO_SINK@ toggle"
+    },
+
+    // Physical card in use: with wifi and LAN both up, only the one carrying the
+    // default route (lowest metric) is shown. VPN tunnels get their own module so
+    // split-tunnel setups show the real uplink and every tunnel side by side.
+    // Hidden while no VPN is up, unless offline or without an IP.
+    // Compact (icon only) by default; left-click on either module toggles the
+    // IPs on both, right-click opens the connection editor.
+    "custom/network": {
+        "exec": "~/.config/waybar/scripts/network.sh phys",
+        "return-type": "json",
+        "interval": 5,
+        "signal": 8,
+        "on-click": "~/.config/waybar/scripts/network.sh toggle",
+        "on-click-right": "nm-connection-editor"
+    },
+
+    // Every VPN that is up, by name (and IP when toggled on); the tooltip has
+    // the IP and routed subnets. Hidden when no tunnel is up.
+    "custom/vpn": {
+        "exec": "~/.config/waybar/scripts/network.sh vpn",
+        "return-type": "json",
+        "interval": 5,
+        "signal": 8,
+        "on-click": "~/.config/waybar/scripts/network.sh toggle",
+        "on-click-right": "nm-connection-editor"
+    },
+
+    // Tray icons folded behind an arrow: click the arrow to show them (they
+    // slide out to its left), click again to hide. Starts folded.
+    "group/systray": {
+        "orientation": "inherit",
+        "drawer": {
+            "click-to-reveal": true,
+            "transition-duration": 300,
+            "transition-left-to-right": false,
+            "children-class": "systray-child"
+        },
+        "modules": ["custom/tray-arrow", "tray"]
+    },
+
+    "custom/tray-arrow": {
+        "format": "󰅁",
+        "tooltip": false
+    },
+
+    "tray": {
+        "icon-size": 16,
+        "spacing": 10
+    },
+
+    // Notification bell (scripts/notifications.sh, mako): the number of
+    // notifications not yet seen. Click for the history panel
+    // (scripts/control.py), right-click toggles do not disturb, middle-click
+    // dismisses what is on screen. mako's on-notify hook refreshes it
+    // through signal 10.
+    "custom/notifications": {
+        "exec": "~/.config/waybar/scripts/notifications.sh get",
+        "return-type": "json",
+        "interval": 30,
+        "signal": 10,
+        "on-click": "~/.config/waybar/scripts/control.py notifications",
+        "on-click-right": "~/.config/waybar/scripts/notifications.sh dnd",
+        "on-click-middle": "makoctl dismiss --all"
+    },
+
+    // Power button at the far right: opens the fuzzel power menu (lock,
+    // logout, suspend, reboot, shutdown), the same one as Mod+Shift+e, just
+    // below the button. Click it again, or any window, to close the menu.
+    "custom/power": {
+        "format": "󰐥",
+        "tooltip-format": "Power menu",
+        "on-click": "~/.config/sway/scripts/powermenu bar"
     }
 }
