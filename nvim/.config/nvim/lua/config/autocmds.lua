@@ -35,9 +35,16 @@ vim.api.nvim_create_autocmd("BufAdd", {
   end,
 })
 
-vim.api.nvim_create_autocmd({ "BufModifiedSet", "BufFilePost" }, {
+vim.api.nvim_create_autocmd("BufFilePost", {
   group = group,
   callback = function(ev) sync(ev.buf) end,
+})
+
+-- Neovim 0.13 removed BufModifiedSet; OptionSet on "modified" replaces it.
+vim.api.nvim_create_autocmd("OptionSet", {
+  group = group,
+  pattern = "modified",
+  callback = function() sync(vim.api.nvim_get_current_buf()) end,
 })
 
 -- The startup buffer exists before this file is loaded, so BufAdd never fires for it.
