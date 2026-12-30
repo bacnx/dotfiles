@@ -64,11 +64,11 @@ cd ~/.dotfiles
 mkdir -p ~/.config/herdr ~/.config/lazygit ~/.local/bin ~/.config/systemd/user
 stow zsh commitizen bin nvim tmux git bat lazygit herdr starship claude
 # Sway desktop (native Linux only)
-stow sway waybar fuzzel mako swaylock alacritty fcitx5
+stow sway waybar fuzzel mako swaylock alacritty fcitx5 chrome
 # Hyprland desktop (native Linux only); hypr shares sway's scripts through
 # links into sway/, so sway itself need not be stowed
 mkdir -p ~/.config/hypr ~/.config/waybar ~/.config/qt6ct ~/.config/Kvantum
-stow hypr qt waybar fuzzel mako alacritty fcitx5
+stow hypr qt waybar fuzzel mako alacritty fcitx5 chrome
 ```
 
 `stow -n -v <package>` is a dry run; `stow -D <package>` removes its links, and
@@ -278,6 +278,8 @@ sudo systemctl enable --now fcitx5-lotus-server@$USER.service
 
 Hyprland exports the IM variables for XWayland, Qt, SDL and GLFW apps; native
 Wayland GTK apps need none. Electron apps want `--enable-wayland-ime`.
+Google Chrome gets its flags from `chrome/.config/chrome-flags.conf`
+(`stow chrome`): Wayland, with the IME on through text-input v3.
 
 ### Hyprland (Wayland desktop)
 
